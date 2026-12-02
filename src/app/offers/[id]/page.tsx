@@ -71,7 +71,7 @@ async function OfferDetails({ params }: Props) {
         </div>
       </header>
 
-      <section className="rounded-2xl p-4 bg-neutral-700 h-72 flex flex-col gap-2">
+      <section className="rounded-2xl p-4 bg-neutral-700 max-h-96 overflow-y-auto flex flex-col gap-2 field-sizing-content">
         <h2>Job description</h2>
         {offer.description ? (
           <p className="whitespace-pre-wrap">{offer.description}</p>

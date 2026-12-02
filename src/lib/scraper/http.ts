@@ -1,4 +1,5 @@
 import { ALLOWED_HOSTS, REQUEST_TIMEOUT_MS, USER_AGENT } from "./config";
+import { FetchError } from "./types";
 
 export function assertAllowedUrl(raw: string): URL {
   const url = new URL(raw);
@@ -14,7 +15,7 @@ export async function fetchHtml(raw: string): Promise<string> {
     headers: { "User-Agent": USER_AGENT, Accept: "text/html" },
     signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
   });
-  if (!res.ok) throw new Error(`Fetch failed: ${res.status} ${raw}`);
+  if (!res.ok) throw new FetchError(res.status, raw);
   return res.text();
 }
 

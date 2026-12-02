@@ -33,6 +33,10 @@
            outline-none transition-colors focus:border-neutral-300 focus:bg-neutral-700 not-focus:placeholder:opacity-0;
   }
 
+  .field textarea {
+    @apply field-sizing-content min-h-24 max-h-96;
+  }
+
   .field label {
     @apply pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2
            bg-neutral-800 px-2 text-neutral-400 transition-all duration-75 rounded-xl;

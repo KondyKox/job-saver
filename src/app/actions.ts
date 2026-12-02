@@ -3,6 +3,11 @@
 import { db } from "@/db";
 import { offers, statusEnum } from "@/db/schema";
 import { generateCoverLetter } from "@/lib/cover-letter";
+import {
+  FetchError,
+  parseOfferFromUrl,
+  UrlNotAllowedError,
+} from "@/lib/scraper";
 import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -88,5 +93,48 @@ export const generateCoverLetterAction = async (
   } catch (err) {
     console.error("Cover letter generation failed:", err);
     return { message: "AI is busy right now, try again in a moment." };
+  }
+};
+
+export const scrapeOffer = async (rawUrl: string) => {
+  const url = rawUrl.trim();
+  if (!url) return { ok: false as const, message: "Paste a URL first." };
+
+  try {
+    const offer = await parseOfferFromUrl(url);
+
+    const existing = await db
+      .select({ id: offers.id })
+      .from(offers)
+      .where(eq(offers.url, offer.url))
+      .limit(1);
+
+    return {
+      ok: true as const,
+      data: { ...offer, alreadySaved: existing.length > 0 },
+    };
+  } catch (err) {
+    console.error("Error scraping an offer:", err);
+
+    if (err instanceof UrlNotAllowedError) {
+      return {
+        ok: false as const,
+        message: "This site isn't supported. Fill in the fields manually.",
+      };
+    }
+    if (
+      err instanceof FetchError &&
+      (err.status === 403 || err.status === 429)
+    ) {
+      return {
+        ok: false as const,
+        message:
+          "This site blocks automatic reading. Fill in the fields manually.",
+      };
+    }
+    return {
+      ok: false as const,
+      message: "Couldn't read this offer. Fill in the fields manually.",
+    };
   }
 };

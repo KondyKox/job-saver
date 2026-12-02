@@ -1,18 +1,139 @@
 "use client";
 
-import { addOffer } from "@/app/actions";
-import { useActionState } from "react";
+import { addOffer, scrapeOffer } from "@/app/actions";
+import { Link2, LoaderCircle, Sparkles } from "lucide-react";
+import { useActionState, useState, useTransition } from "react";
+
+type Msg = { type: "ok" | "warn" | "error"; text: string };
+
+const MSG_COLOR: Record<Msg["type"], string> = {
+  ok: "text-green-400",
+  warn: "text-yellow-400",
+  error: "text-red-400",
+};
 
 const AddOfferForm = () => {
-  const [state, formAction, pending] = useActionState(addOffer, null);
+  const [url, setUrl] = useState("");
+  const [title, setTitle] = useState("");
+  const [company, setCompany] = useState("");
+  const [description, setDescription] = useState("");
+  const [scrapeMsg, setScrapeMsg] = useState<Msg | null>(null);
+  const [scraping, startScraping] = useTransition();
+
+  const [state, formAction, pending] = useActionState(
+    async (prev: unknown, formData: FormData) => {
+      const result = await addOffer(prev, formData);
+      if (!result) {
+        // success: addOffer returns nothing, so clear the form
+        setUrl("");
+        setTitle("");
+        setCompany("");
+        setDescription("");
+        setScrapeMsg(null);
+      }
+      return result;
+    },
+    null,
+  );
+
+  const handleScrape = () => {
+    setScrapeMsg(null);
+    startScraping(async () => {
+      const result = await scrapeOffer(url);
+
+      if (!result.ok) {
+        setScrapeMsg({ type: "error", text: result.message });
+        return;
+      }
+
+      const { data } = result;
+      setUrl(data.url);
+      setTitle(data.title);
+      setCompany(data.company);
+      setDescription(data.description ?? "");
+      setScrapeMsg(
+        data.alreadySaved
+          ? { type: "warn", text: "This offer is already saved." }
+          : {
+              type: "ok",
+              text: `Filled from ${new URL(data.url).hostname}. Check it before adding.`,
+            },
+      );
+    });
+  };
 
   return (
     <form
       action={formAction}
       className="bg-neutral-800 rounded-2xl px-4 py-8 flex flex-col gap-4 justify-center items-center w-full"
     >
+      {/* URL hero */}
+      <div className="flex flex-col gap-2 w-full">
+        <div
+          className="flex items-center gap-2 rounded-xl border-2 border-green-500/40
+                     bg-neutral-900/50 p-2 transition
+                     focus-within:border-green-400
+                     focus-within:shadow-[0_0_0_4px_rgba(74,222,128,0.15)]"
+        >
+          <Link2 size={20} className="ml-2 shrink-0 text-green-400" />
+          <input
+            type="url"
+            name="url"
+            aria-label="Offer URL"
+            placeholder="Paste offer URL..."
+            required
+            value={url}
+            onChange={(e) => setUrl(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                e.preventDefault(); // Enter must not submit the whole form
+                handleScrape();
+              }
+            }}
+            className="min-w-0 flex-1 bg-transparent px-2 py-2 text-lg outline-none"
+          />
+          <button
+            type="button"
+            onClick={handleScrape}
+            disabled={scraping || !url.trim()}
+            className="btn flex items-center gap-2 bg-green-500 hover:bg-green-700 disabled:opacity-50"
+          >
+            {scraping ? (
+              <LoaderCircle size={16} className="animate-spin" />
+            ) : (
+              <Sparkles size={16} />
+            )}
+            Fetch
+          </button>
+        </div>
+
+        <p className="text-xs text-neutral-400 text-center">
+          Paste a JustJoin link and the fields below fill in automatically.
+          Pracuj.pl blocks this, so add those manually.
+        </p>
+        {scrapeMsg && (
+          <p className={`text-sm text-center ${MSG_COLOR[scrapeMsg.type]}`}>
+            {scrapeMsg.text}
+          </p>
+        )}
+      </div>
+
+      <div className="flex items-center gap-3 text-xs uppercase tracking-wide text-neutral-500">
+        <hr className="flex-1 border-neutral-600" />
+        or fill in manually
+        <hr className="flex-1 border-neutral-600" />
+      </div>
+
       <div className="field">
-        <input type="text" id="title" name="title" placeholder=" " required />
+        <input
+          type="text"
+          id="title"
+          name="title"
+          placeholder=" "
+          required
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+        />
         <label htmlFor="title">Title</label>
       </div>
 
@@ -23,6 +144,8 @@ const AddOfferForm = () => {
           name="company"
           placeholder=" "
           required
+          value={company}
+          onChange={(e) => setCompany(e.target.value)}
         />
         <label htmlFor="company">Company</label>
       </div>
@@ -32,21 +155,17 @@ const AddOfferForm = () => {
           id="description"
           name="description"
           placeholder=" "
-          required
+          value={description}
+          onChange={(e) => setDescription(e.target.value)}
         />
         <label htmlFor="description">Description</label>
-      </div>
-
-      <div className="field">
-        <input type="url" id="url" name="url" placeholder=" " required />
-        <label htmlFor="url">URL</label>
       </div>
 
       {state?.message && <p className="text-red-400">{state.message}</p>}
 
       <button
         type="submit"
-        disabled={pending}
+        disabled={pending || scraping}
         className="btn border-4 border-green-700 w-full bg-green-500 hover:bg-green-700"
       >
         Add

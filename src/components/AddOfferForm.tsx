@@ -2,9 +2,10 @@
 
 import { addOffer, scrapeOffer } from "@/app/actions";
 import { Link2, LoaderCircle, Sparkles } from "lucide-react";
+import Link from "next/link";
 import { useActionState, useState, useTransition } from "react";
 
-type Msg = { type: "ok" | "warn" | "error"; text: string };
+type Msg = { type: "ok" | "warn" | "error"; text: string; href?: string };
 
 const MSG_COLOR: Record<Msg["type"], string> = {
   ok: "text-green-400",
@@ -42,7 +43,11 @@ const AddOfferForm = () => {
       const result = await scrapeOffer(url);
 
       if (!result.ok) {
-        setScrapeMsg({ type: "error", text: result.message });
+        setScrapeMsg({
+          type: result.existingId ? "warn" : "error",
+          text: result.message,
+          href: result.existingId ? `/offers/${result.existingId}` : undefined,
+        });
         return;
       }
 
@@ -51,14 +56,10 @@ const AddOfferForm = () => {
       setTitle(data.title);
       setCompany(data.company);
       setDescription(data.description ?? "");
-      setScrapeMsg(
-        data.alreadySaved
-          ? { type: "warn", text: "This offer is already saved." }
-          : {
-              type: "ok",
-              text: `Filled from ${new URL(data.url).hostname}. Check it before adding.`,
-            },
-      );
+      setScrapeMsg({
+        type: "ok",
+        text: `Filled from ${new URL(data.url).hostname}. Check it before adding.`,
+      });
     });
   };
 
@@ -113,7 +114,12 @@ const AddOfferForm = () => {
         </p>
         {scrapeMsg && (
           <p className={`text-sm text-center ${MSG_COLOR[scrapeMsg.type]}`}>
-            {scrapeMsg.text}
+            {scrapeMsg.text}{" "}
+            {scrapeMsg.href && (
+              <Link href={scrapeMsg.href} className="underline">
+                Open it
+              </Link>
+            )}
           </p>
         )}
       </div>

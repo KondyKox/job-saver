@@ -5,6 +5,7 @@ import { offers, statusEnum } from "@/db/schema";
 import { generateCoverLetter } from "@/lib/cover-letter";
 import {
   FetchError,
+  normalizeUrl,
   parseOfferFromUrl,
   UrlNotAllowedError,
 } from "@/lib/scraper";
@@ -18,12 +19,16 @@ const isStatus = (v: string): v is Status =>
   (statusEnum.enumValues as readonly string[]).includes(v);
 
 export const addOffer = async (_prev: unknown, formData: FormData) => {
-  const title = String(formData.get("title"));
-  const company = String(formData.get("company"));
-  const url = String(formData.get("url"));
+  const title = formData.get("title")?.toString().trim() ?? "";
+  const company = formData.get("company")?.toString().trim() ?? "";
   const description = formData.get("description")?.toString().trim() || null;
 
+  if (!title || !company) return { message: "Missing title or company." };
+
   try {
+    const url = normalizeUrl(String(formData.get("url")));
+    if (!url) return { message: "Invalid URL." };
+
     const existing = await db
       .select()
       .from(offers)
@@ -97,21 +102,29 @@ export const generateCoverLetterAction = async (
 };
 
 export const scrapeOffer = async (rawUrl: string) => {
-  const url = rawUrl.trim();
-  if (!url) return { ok: false as const, message: "Paste a URL first." };
-
   try {
-    const offer = await parseOfferFromUrl(url);
+    const url = normalizeUrl(rawUrl);
+    if (!url)
+      return { ok: false as const, message: "Paste a valid URL first." };
 
-    const existing = await db
+    const [existing] = await db
       .select({ id: offers.id })
       .from(offers)
-      .where(eq(offers.url, offer.url))
+      .where(eq(offers.url, url))
       .limit(1);
 
+    if (existing) {
+      return {
+        ok: false as const,
+        message: "Already saved.",
+        existingId: existing.id,
+      };
+    }
+
+    const offer = await parseOfferFromUrl(url);
     return {
       ok: true as const,
-      data: { ...offer, alreadySaved: existing.length > 0 },
+      data: offer,
     };
   } catch (err) {
     console.error("Error scraping an offer:", err);

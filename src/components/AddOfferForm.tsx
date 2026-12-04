@@ -37,10 +37,12 @@ const AddOfferForm = () => {
     null,
   );
 
-  const handleScrape = () => {
+  const handleScrape = (target: string = url) => {
+    if (scraping) return;
+
     setScrapeMsg(null);
     startScraping(async () => {
-      const result = await scrapeOffer(url);
+      const result = await scrapeOffer(target);
 
       if (!result.ok) {
         setScrapeMsg({
@@ -85,6 +87,10 @@ const AddOfferForm = () => {
             required
             value={url}
             onChange={(e) => setUrl(e.target.value)}
+            onPaste={(e) => {
+              const pasted = e.clipboardData.getData("text").trim();
+              if (pasted.startsWith("http")) handleScrape();
+            }}
             onKeyDown={(e) => {
               if (e.key === "Enter") {
                 e.preventDefault(); // Enter must not submit the whole form
@@ -95,7 +101,7 @@ const AddOfferForm = () => {
           />
           <button
             type="button"
-            onClick={handleScrape}
+            onClick={() => handleScrape()}
             disabled={scraping || !url.trim()}
             className="btn flex items-center gap-2 bg-green-500 hover:bg-green-700 disabled:opacity-50"
           >

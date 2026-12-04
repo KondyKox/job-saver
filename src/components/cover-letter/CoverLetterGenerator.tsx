@@ -1,10 +1,18 @@
 "use client";
 
 import { generateCoverLetterAction } from "@/app/actions";
+import { pdf } from "@react-pdf/renderer";
 import { Check, Copy, Download } from "lucide-react";
 import { useActionState, useRef, useState } from "react";
+import CoverLetterPDF from "./CoverLetterPDF";
 
-const CoverLetterGenerator = ({ offerId }: { offerId: number }) => {
+interface Props {
+  offerId: number;
+  offerTitle: string;
+  companyName: string;
+}
+
+const CoverLetterGenerator = ({ offerId, offerTitle, companyName }: Props) => {
   const [state, formAction, isPending] = useActionState(
     generateCoverLetterAction,
     undefined,
@@ -20,6 +28,34 @@ const CoverLetterGenerator = ({ offerId }: { offerId: number }) => {
       setTimeout(() => setCopied(false), 1500);
     } catch (err) {
       console.error("Failed to copy:", err);
+    }
+  };
+
+  const handleDownloadPdf = async () => {
+    const content = coverLetterRef.current?.value;
+
+    if (!content?.trim()) return;
+
+    try {
+      const blob = await pdf(
+        <CoverLetterPDF
+          content={content}
+          offerTitle={offerTitle}
+          companyName={companyName}
+        />,
+      ).toBlob();
+
+      const url = URL.createObjectURL(blob);
+
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "cover-letter.pdf";
+
+      link.click();
+
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      console.error("Failed to generate PDF:", err);
     }
   };
 
@@ -101,6 +137,7 @@ const CoverLetterGenerator = ({ offerId }: { offerId: number }) => {
         <button
           className="btn flex justify-center items-center gap-2 bg-green-500 hover:bg-green-700"
           title="Download cover letter"
+          onClick={handleDownloadPdf}
         >
           <Download size={16} /> Download PDF
         </button>

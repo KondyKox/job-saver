@@ -1,5 +1,5 @@
 import { deleteOffer, updateStatus } from "@/app/actions";
-import CoverLetterGenerator from "@/components/CoverLetterGenerator";
+import CoverLetterGenerator from "@/components/cover-letter/CoverLetterGenerator";
 import StatusSelect from "@/components/StatusSelect";
 import { db } from "@/db";
 import { offers } from "@/db/schema";
@@ -80,7 +80,11 @@ async function OfferDetails({ params }: Props) {
         )}
       </section>
 
-      <CoverLetterGenerator offerId={offer.id} />
+      <CoverLetterGenerator
+        offerId={offer.id}
+        offerTitle={offer.title}
+        companyName={offer.company}
+      />
     </main>
   );
 }

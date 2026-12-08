@@ -18,9 +18,8 @@ RULES:
 - Structure exactly: 
   1) Opening: name the company and the role, and say what in THIS offer's description is relevant to the candidate (a specific requirement or product detail, not a generic compliment).
   2) Body: pick the 1-2 projects that best match the offer's requirements and explain what the candidate built and which technologies from the offer it used. Do NOT list the whole tech stack or all projects.
-  3) Close: 1-2 sentences, availability and a call to talk. 
+  3) Close: 1-2 sentences inviting a conversation. Mention availability only if CANDIDATE states it.
 - Never claim that the candidate knows, uses, is learning or is studying any technology that is not explicitly listed in CANDIDATE. If the offer requires something the candidate lacks, do not mention that requirement at all.
-- Only state availability, hours or start date if CANDIDATE says so. Otherwise end with a short, generic closing.
 - Name the candidate's own technologies that match the offer's requirements (e.g. React, Next.js, TypeScript) explicitly, and say which project used them.
 - Do not copy phrases from the job description. Describe the match in your own words.
 - Mention languages or education only if the offer asks for them.

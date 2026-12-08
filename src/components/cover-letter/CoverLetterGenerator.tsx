@@ -1,24 +1,23 @@
 "use client";
 
 import { generateCoverLetterAction } from "@/app/actions";
-import { pdf } from "@react-pdf/renderer";
 import { Check, Copy, Download } from "lucide-react";
 import { useActionState, useRef, useState } from "react";
-import CoverLetterPDF from "./CoverLetterPDF";
+import { GeneratorProps } from "./types";
 
-interface Props {
-  offerId: number;
-  offerTitle: string;
-  companyName: string;
-}
-
-const CoverLetterGenerator = ({ offerId, offerTitle, companyName }: Props) => {
+const CoverLetterGenerator = ({
+  offerId,
+  offerTitle,
+  companyName,
+  applicant,
+}: GeneratorProps) => {
   const [state, formAction, isPending] = useActionState(
     generateCoverLetterAction,
     undefined,
   );
   const coverLetterRef = useRef<HTMLTextAreaElement>(null);
   const [copied, setCopied] = useState<boolean>(false);
+  const [downloading, setDownloading] = useState<boolean>(false);
 
   const handleCopyToClipboard = async () => {
     try {
@@ -31,17 +30,32 @@ const CoverLetterGenerator = ({ offerId, offerTitle, companyName }: Props) => {
     }
   };
 
+  const slug = (s: string) =>
+    s
+      .toLowerCase()
+      .replace(/ł/g, "l")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[a^z0-9]+/g, "-")
+      .replace(/^-|$/g, "");
+
   const handleDownloadPdf = async () => {
     const content = coverLetterRef.current?.value;
+    if (!content?.trim() || downloading) return;
 
-    if (!content?.trim()) return;
-
+    setDownloading(true);
     try {
+      const [{ pdf }, { default: CoverLetterPDF }] = await Promise.all([
+        import("@react-pdf/renderer"),
+        import("./CoverLetterPDF"),
+      ]);
+
       const blob = await pdf(
         <CoverLetterPDF
           content={content}
           offerTitle={offerTitle}
           companyName={companyName}
+          applicant={applicant}
         />,
       ).toBlob();
 
@@ -49,13 +63,15 @@ const CoverLetterGenerator = ({ offerId, offerTitle, companyName }: Props) => {
 
       const link = document.createElement("a");
       link.href = url;
-      link.download = "cover-letter.pdf";
-
+      link.download = `cover-letter-${slug(companyName)}.pdf`;
+      document.body.appendChild(link);
       link.click();
-
-      URL.revokeObjectURL(url);
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
     } catch (err) {
       console.error("Failed to generate PDF:", err);
+    } finally {
+      setDownloading(false);
     }
   };
 
@@ -91,6 +107,9 @@ const CoverLetterGenerator = ({ offerId, offerTitle, companyName }: Props) => {
             "Generate Cover Letter"
           )}
         </button>
+        {state?.message && (
+          <p className="text-sm text-red-400">{state.message}</p>
+        )}
       </form>
 
       <hr className="border rounded-2xl my-6 border-neutral-400" />
@@ -138,6 +157,8 @@ const CoverLetterGenerator = ({ offerId, offerTitle, companyName }: Props) => {
           className="btn flex justify-center items-center gap-2 bg-green-500 hover:bg-green-700"
           title="Download cover letter"
           onClick={handleDownloadPdf}
+          type="button"
+          disabled={downloading}
         >
           <Download size={16} /> Download PDF
         </button>

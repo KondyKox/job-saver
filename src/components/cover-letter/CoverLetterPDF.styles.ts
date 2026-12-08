@@ -2,62 +2,24 @@ import { StyleSheet } from "@react-pdf/renderer";
 
 const styles = StyleSheet.create({
   page: {
-    paddingTop: 55,
-    paddingBottom: 55,
-    paddingHorizontal: 60,
-    fontFamily: "Helvetica",
+    paddingTop: 56,
+    paddingBottom: 56,
+    paddingHorizontal: 64,
+    fontFamily: "Roboto",
     fontSize: 11,
     color: "#262626",
-    backgroundColor: "#FFFFFF",
+    lineHeight: 1.6,
   },
-
   header: {
-    marginBottom: 40,
-    paddingBottom: 20,
+    marginBottom: 28,
+    paddingBottom: 14,
     borderBottomWidth: 1,
     borderBottomColor: "#E5E5E5",
   },
-
-  name: {
-    fontSize: 22,
-    fontWeight: "bold",
-    color: "#171717",
-    marginBottom: 8,
-  },
-
-  contact: {
-    fontSize: 9,
-    color: "#737373",
-    lineHeight: 1.6,
-  },
-
-  offer: {
-    marginBottom: 35,
-  },
-
-  offerTitle: {
-    fontSize: 19,
-    fontWeight: "bold",
-    color: "#171717",
-    marginBottom: 8,
-  },
-
-  companyName: {
-    fontSize: 12,
-    color: "#525252",
-  },
-
-  contentContainer: {
-    flexGrow: 1,
-  },
-
-  paragraph: {
-    fontSize: 11,
-    lineHeight: 1.7,
-    color: "#404040",
-    textAlign: "justify",
-    marginBottom: 12,
-  },
+  name: { fontSize: 18, fontWeight: 700, color: "#171717", marginBottom: 4 },
+  contact: { fontSize: 9.5, color: "#737373" },
+  subject: { fontSize: 10, color: "#737373", marginBottom: 22 },
+  paragraph: { marginBottom: 12, textAlign: "left" },
 });
 
 export default styles;

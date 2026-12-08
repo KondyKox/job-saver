@@ -1,14 +1,22 @@
-import { Document, Page, Text, View } from "@react-pdf/renderer";
-import { applicant } from "./cover-letter.config";
+import { Document, Font, Page, Text, View } from "@react-pdf/renderer";
 import styles from "./CoverLetterPDF.styles";
+import { PDF_Props } from "./types";
 
-interface Props {
-  content: string;
-  offerTitle: string;
-  companyName: string;
-}
+Font.register({
+  family: "Roboto",
+  fonts: [
+    { src: "/fonts/Roboto-Regular.ttf", fontWeight: 400 },
+    { src: "/fonts/Roboto-Bold.ttf", fontWeight: 700 },
+  ],
+});
+Font.registerHyphenationCallback((word) => [word]);
 
-const CoverLetterPDF = ({ content, offerTitle, companyName }: Props) => {
+const CoverLetterPDF = ({
+  content,
+  offerTitle,
+  companyName,
+  applicant,
+}: PDF_Props) => {
   // Split content into paragraphs
   const paragraphs = content
     .split(/\n\s*\n/)
@@ -16,33 +24,26 @@ const CoverLetterPDF = ({ content, offerTitle, companyName }: Props) => {
     .filter(Boolean);
 
   return (
-    <Document>
+    <Document
+      title={`Cover letter - ${applicant.firstName} ${applicant.lastName}`}
+    >
       <Page size="A4" style={styles.page}>
-        {/* Applicant information */}
         <View style={styles.header}>
           <Text style={styles.name}>
             {applicant.firstName} {applicant.lastName}
           </Text>
-
-          <Text style={styles.contact}>{applicant.email}</Text>
-
-          <Text style={styles.contact}>{applicant.phone}</Text>
+          <Text style={styles.contact}>
+            {applicant.email} · {applicant.phone}
+          </Text>
         </View>
-
-        {/* Job information */}
-        <View style={styles.offer}>
-          <Text style={styles.offerTitle}>{offerTitle}</Text>
-          <Text style={styles.companyName}>{companyName}</Text>
-        </View>
-
-        {/* Cover letter */}
-        <View style={styles.contentContainer}>
-          {paragraphs.map((paragraph, index) => (
-            <Text key={index} style={styles.paragraph}>
-              {paragraph}
-            </Text>
-          ))}
-        </View>
+        <Text style={styles.subject}>
+          {offerTitle} · {companyName}
+        </Text>
+        {paragraphs.map((p, i) => (
+          <Text key={i} style={styles.paragraph}>
+            {p}
+          </Text>
+        ))}
       </Page>
     </Document>
   );

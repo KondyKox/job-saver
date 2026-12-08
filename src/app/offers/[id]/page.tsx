@@ -3,6 +3,7 @@ import CoverLetterGenerator from "@/components/cover-letter/CoverLetterGenerator
 import StatusSelect from "@/components/StatusSelect";
 import { db } from "@/db";
 import { offers } from "@/db/schema";
+import { getApplicant } from "@/lib/applicant";
 import { eq } from "drizzle-orm";
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
@@ -84,6 +85,7 @@ async function OfferDetails({ params }: Props) {
         offerId={offer.id}
         offerTitle={offer.title}
         companyName={offer.company}
+        applicant={getApplicant()}
       />
     </main>
   );

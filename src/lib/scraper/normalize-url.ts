@@ -8,7 +8,7 @@ export const normalizeUrl = (raw: string): string | null => {
     }
 
     return url.toString();
-  } catch (err) {
+  } catch {
     return null;
   }
 };

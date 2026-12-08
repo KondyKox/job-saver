@@ -1,6 +1,6 @@
 import * as cheerio from "cheerio";
 import { fetchHtml } from "./http";
-import { ScrapedOffer } from "./types";
+import type { ScrapedOffer } from "./types";
 
 type JsonObject = Record<string, unknown>;
 

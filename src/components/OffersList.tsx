@@ -4,9 +4,19 @@ import { offers } from "@/db/schema";
 import StatusSelect from "./StatusSelect";
 import { Trash } from "lucide-react";
 import Link from "next/link";
+import { desc } from "drizzle-orm";
 
 const OffersList = async () => {
-  const allOffers = await db.select().from(offers);
+  const allOffers = await db
+    .select({
+      id: offers.id,
+      title: offers.title,
+      company: offers.company,
+      url: offers.url,
+      status: offers.status,
+    })
+    .from(offers)
+    .orderBy(desc(offers.createdAt));
 
   if (!allOffers || allOffers.length === 0)
     return (

@@ -13,6 +13,7 @@ interface CoverLetterProps {
 
 export interface GeneratorProps extends CoverLetterProps {
   offerId: number;
+  initialCoverLetter: string | null;
 }
 
 export interface PDF_Props extends CoverLetterProps {

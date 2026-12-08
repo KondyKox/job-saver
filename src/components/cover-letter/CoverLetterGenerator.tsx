@@ -1,8 +1,9 @@
 "use client";
 
-import { generateCoverLetterAction } from "@/app/actions";
+import { generateCoverLetterAction, saveCoverLetter } from "@/app/actions";
 import { Check, Copy, Download } from "lucide-react";
 import { useActionState, useRef, useState } from "react";
+import type { FocusEvent } from "react";
 import { GeneratorProps } from "./types";
 
 const CoverLetterGenerator = ({
@@ -10,6 +11,7 @@ const CoverLetterGenerator = ({
   offerTitle,
   companyName,
   applicant,
+  initialCoverLetter,
 }: GeneratorProps) => {
   const [state, formAction, isPending] = useActionState(
     generateCoverLetterAction,
@@ -18,6 +20,25 @@ const CoverLetterGenerator = ({
   const coverLetterRef = useRef<HTMLTextAreaElement>(null);
   const [copied, setCopied] = useState<boolean>(false);
   const [downloading, setDownloading] = useState<boolean>(false);
+  const lastSaved = useRef(initialCoverLetter ?? "");
+  const [saveState, setSaveState] = useState<
+    "idle" | "saving" | "saved" | "error"
+  >("idle");
+
+  const handleBlur = async (e: FocusEvent<HTMLTextAreaElement>) => {
+    const value = e.currentTarget.value;
+    if (value === lastSaved.current) return;
+
+    setSaveState("saving");
+    const result = await saveCoverLetter(offerId, value);
+
+    if (result.ok) {
+      lastSaved.current = value;
+      setSaveState("saved");
+    } else {
+      setSaveState("error");
+    }
+  };
 
   const handleCopyToClipboard = async () => {
     try {
@@ -36,8 +57,8 @@ const CoverLetterGenerator = ({
       .replace(/ł/g, "l")
       .normalize("NFD")
       .replace(/[\u0300-\u036f]/g, "")
-      .replace(/[a^z0-9]+/g, "-")
-      .replace(/^-|$/g, "");
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "");
 
   const handleDownloadPdf = async () => {
     const content = coverLetterRef.current?.value;
@@ -119,12 +140,20 @@ const CoverLetterGenerator = ({
         <div className="w-full relative">
           <textarea
             ref={coverLetterRef}
-            key={state?.coverLetter}
-            defaultValue={state?.coverLetter ?? ""}
+            key={state?.coverLetter ?? "initial"}
+            defaultValue={state?.coverLetter ?? initialCoverLetter ?? ""}
             name="coverLetter"
             id="coverLetter"
             className="bg-neutral-700 rounded-xl p-4 w-full h-72"
+            onBlur={handleBlur}
           ></textarea>
+          <p className="text-xs text-neutral-400 text-center">
+            {saveState === "saving" && "Saving..."}
+            {saveState === "saved" && "Saved"}
+            {saveState === "error" && (
+              <span className="text-red-400">Couldn't save, try again</span>
+            )}
+          </p>
 
           <button
             className="btn absolute top-2 right-2 hover:bg-neutral-500"

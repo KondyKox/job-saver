@@ -15,6 +15,13 @@
       "when": 1795374575214,
       "tag": "0001_blue_millenium_guard",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796747079123,
+      "tag": "0002_slow_leader",
+      "breakpoints": true
     }
   ]
 }

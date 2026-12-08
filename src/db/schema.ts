@@ -10,6 +10,7 @@ export const offers = pgTable("offers", {
   description: text("description"),
   url: text("url").notNull().unique(),
   status: statusEnum("status").notNull().default("saved"),
+  coverLetter: text("cover_letter"),
   createdAt: timestamp("created_at", { withTimezone: true })
     .notNull()
     .defaultNow(),

@@ -86,6 +86,7 @@ async function OfferDetails({ params }: Props) {
         offerTitle={offer.title}
         companyName={offer.company}
         applicant={getApplicant()}
+        initialCoverLetter={offer.coverLetter}
       />
     </main>
   );

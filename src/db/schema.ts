@@ -1,5 +1,14 @@
 import { STATUSES } from "@/lib/statuses";
-import { pgTable, integer, text, timestamp, pgEnum } from "drizzle-orm/pg-core";
+import {
+  pgTable,
+  integer,
+  text,
+  timestamp,
+  pgEnum,
+  boolean,
+  doublePrecision,
+  jsonb,
+} from "drizzle-orm/pg-core";
 
 export const statusEnum = pgEnum("status", STATUSES);
 
@@ -10,7 +19,17 @@ export const offers = pgTable("offers", {
   description: text("description"),
   url: text("url").notNull().unique(),
   status: statusEnum("status").notNull().default("saved"),
+  postedAt: timestamp("posted_at", { withTimezone: true }),
+  expiresAt: timestamp("expires_at", { withTimezone: true }),
+  remote: boolean("remote").notNull().default(false),
+  location: text("location"),
+  employmentType: text("employment_type"),
+  salaryMin: doublePrecision("salary_min"),
+  salaryMax: doublePrecision("salary_max"),
+  salaryCurrency: text("salary_currency"),
+  salaryUnit: text("salary_unit"), // "HOUR" | "MONTH" | "YEAR"
   coverLetter: text("cover_letter"),
+  raw: jsonb("raw").$type<Record<string, unknown>>(),
   createdAt: timestamp("created_at", { withTimezone: true })
     .notNull()
     .defaultNow(),

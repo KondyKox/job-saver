@@ -1,5 +1,11 @@
 import { ALLOWED_HOSTS, REQUEST_TIMEOUT_MS, USER_AGENT } from "./config";
 
+/**
+ * The server answered, but with an error status (403, 404, 429...).
+ * Check `status` instead of parsing the message.
+ * @example
+ * if (err instanceof FetchError && err.status === 403) { ... }
+ */
 export class FetchError extends Error {
   constructor(
     public status: number,
@@ -10,6 +16,7 @@ export class FetchError extends Error {
   }
 }
 
+/** The URL is not https, or its host is not in ALLOWED_HOSTS. */
 export class UrlNotAllowedError extends Error {
   constructor(raw: string) {
     super(`URL not allowed: ${raw}`);
@@ -17,6 +24,18 @@ export class UrlNotAllowedError extends Error {
   }
 }
 
+/**
+ * Safety gate in front of every request. Needed because the server fetches
+ * whatever URL a user types, which could be an internal address (SSRF).
+ *
+ * @param raw URL as typed by the user
+ * @returns the parsed URL
+ * @throws UrlNotAllowedError for http, other hosts, localhost...
+ * @throws TypeError if `raw` is not a URL at all (thrown by `new URL`)
+ * @example
+ * assertAllowedUrl("https://justjoin.it/job-offer/x"); // ok
+ * assertAllowedUrl("https://localhost:5433");          // throws UrlNotAllowedError
+ */
 export function assertAllowedUrl(raw: string): URL {
   const url = new URL(raw);
   if (url.protocol !== "https:" || !ALLOWED_HOSTS.includes(url.hostname)) {
@@ -25,6 +44,15 @@ export function assertAllowedUrl(raw: string): URL {
   return url;
 }
 
+/**
+ * Downloads a page as HTML text, politely: allowlist check, honest
+ * User-Agent and a timeout.
+ *
+ * @param raw URL of the page
+ * @throws UrlNotAllowedError see `assertAllowedUrl`
+ * @throws FetchError on a non-2xx status (e.g. Pracuj answers 403 to bots)
+ * @throws TimeoutError (from fetch) when the server is too slow
+ */
 export async function fetchHtml(raw: string): Promise<string> {
   const url = assertAllowedUrl(raw);
   const res = await fetch(url, {
@@ -35,5 +63,6 @@ export async function fetchHtml(raw: string): Promise<string> {
   return res.text();
 }
 
+/** Resolves after `ms` milliseconds. Use it between requests when crawling. */
 export const sleep = (ms: number) =>
   new Promise((resolve) => setTimeout(resolve, ms));

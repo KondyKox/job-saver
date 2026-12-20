@@ -4,6 +4,7 @@ import StatusSelect from "@/components/StatusSelect";
 import { db } from "@/db";
 import { offers } from "@/db/schema";
 import { getApplicant } from "@/lib/applicant";
+import { formatSalary, rowToSalary } from "@/lib/salary";
 import { eq } from "drizzle-orm";
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
@@ -12,6 +13,19 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 
 type Props = { params: Promise<{ id: string }> };
+
+const formatDate = (date: Date) =>
+  date.toLocaleDateString("pl-PL", {
+    day: "2-digit",
+    month: "long",
+    year: "numeric",
+  });
+
+/** "FULL_TIME" -> "Full time" */
+const formatEmploymentType = (type: string) => {
+  const text = type.replaceAll("_", " ").toLowerCase();
+  return text.charAt(0).toUpperCase() + text.slice(1);
+};
 
 async function OfferDetails({ params }: Props) {
   await connection();
@@ -28,6 +42,8 @@ async function OfferDetails({ params }: Props) {
 
   if (!offer) notFound();
 
+  const salary = rowToSalary(offer);
+
   return (
     <main>
       <Link
@@ -40,7 +56,54 @@ async function OfferDetails({ params }: Props) {
 
       <header className="flex flex-col justify-center items-center gap-2 bg-neutral-800 rounded-2xl p-4">
         <h1 className="text-3xl md:text-4xl lg:text-5xl">{offer.title}</h1>
-        <p className="text-lg text-neutral-400">{offer.company}</p>
+        <p className="text-lg text-neutral-400">
+          <span className="font-semibold">{offer.company}</span>
+          {offer.location && <span className="italic"> - {offer.location}</span>}
+        </p>
+
+        {(offer.postedAt ||
+          offer.expiresAt ||
+          offer.remote ||
+          offer.employmentType ||
+          salary) && (
+          <div className="flex flex-wrap justify-center items-stretch gap-2">
+            {(offer.postedAt || offer.expiresAt) && (
+              <div className="flex flex-col text-sm bg-neutral-700 rounded-xl py-2 px-4 w-fit">
+                {offer.postedAt && (
+                  <span>
+                    Posted{" "}
+                    <span className="text-green-400">
+                      {formatDate(offer.postedAt)}
+                    </span>
+                  </span>
+                )}
+                {offer.expiresAt && (
+                  <span>
+                    Expires{" "}
+                    <span className="text-red-400">
+                      {formatDate(offer.expiresAt)}
+                    </span>
+                  </span>
+                )}
+              </div>
+            )}
+
+            {(offer.remote || offer.employmentType) && (
+              <div className="flex flex-col text-sm bg-neutral-700 rounded-xl py-2 px-4 w-fit">
+                {offer.remote && <span className="font-semibold">Remote</span>}
+                {offer.employmentType && (
+                  <span>{formatEmploymentType(offer.employmentType)}</span>
+                )}
+              </div>
+            )}
+
+            {salary && (
+              <div className="flex items-center text-sm font-semibold bg-neutral-700 rounded-xl py-2 px-4 w-fit">
+                {formatSalary(salary)}
+              </div>
+            )}
+          </div>
+        )}
 
         <div className="flex justify-between items-center gap-2 w-full mt-4">
           <form

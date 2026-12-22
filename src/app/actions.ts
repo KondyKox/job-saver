@@ -3,6 +3,7 @@
 import { db } from "@/db";
 import { offers, statusEnum } from "@/db/schema";
 import { generateCoverLetter } from "@/lib/cover-letter";
+import { salaryToColumns } from "@/lib/salary";
 import {
   FetchError,
   normalizeUrl,
@@ -14,6 +15,25 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 type Status = (typeof statusEnum.enumValues)[number];
+
+/** Extra posting fields for a new offer. Empty when the site can't be scraped, so manual adding still works. */
+const scrapeDetails = async (url: string) => {
+  try {
+    const offer = await parseOfferFromUrl(url);
+    return {
+      postedAt: offer.postedAt,
+      expiresAt: offer.expiresAt,
+      remote: offer.remote,
+      location: offer.location,
+      employmentType: offer.employmentType,
+      raw: offer.raw,
+      ...salaryToColumns(offer.salary),
+    };
+  } catch (err) {
+    console.warn("No extra details for offer:", url, err);
+    return {};
+  }
+};
 
 const isStatus = (v: string): v is Status =>
   (statusEnum.enumValues as readonly string[]).includes(v);
@@ -37,7 +57,10 @@ export const addOffer = async (_prev: unknown, formData: FormData) => {
 
     if (existing.length > 0) return { message: "Already saved" };
 
-    await db.insert(offers).values({ title, company, description, url });
+    const details = await scrapeDetails(url);
+    await db
+      .insert(offers)
+      .values({ ...details, title, company, description, url });
     revalidatePath("/");
   } catch (err) {
     console.error("Error adding an offer:", err);

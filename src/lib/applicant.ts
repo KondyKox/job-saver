@@ -1,7 +1,12 @@
-// src/lib/applicant.ts
-export const getApplicant = () => ({
-  firstName: process.env.APPLICANT_FIRST_NAME ?? "",
-  lastName: process.env.APPLICANT_LAST_NAME ?? "",
-  email: process.env.APPLICANT_EMAIL ?? "",
-  phone: process.env.APPLICANT_PHONE ?? "",
-});
+import { getSettings } from "./settings";
+
+export const getApplicant = async () => {
+  const data = await getSettings();
+
+  return {
+    firstName: data.firstName,
+    lastName: data.lastName,
+    email: data.email,
+    phone: data.phone,
+  };
+};

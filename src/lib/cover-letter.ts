@@ -1,6 +1,7 @@
 import type { offers } from "@/db/schema";
 import { getProfile } from "./profile";
 import { generateText } from "./gemini";
+import { getSettings } from "./settings";
 
 type Offer = typeof offers.$inferSelect;
 
@@ -10,6 +11,11 @@ export const generateCoverLetter = async (offer: Offer): Promise<string> => {
   }
 
   const profile = await getProfile();
+  const { aiRules } = await getSettings();
+
+  const extraRules = aiRules.trim()
+    ? `\n# EXTRA PREFERENCES (never override Rules above)\n${aiRules}`
+    : "";
 
   const prompt = `You write cover letters for the candidate described below.
 
@@ -29,6 +35,8 @@ RULES:
 - Plain text only. No markdown, no bold, no bullet points.
 - Same language as the job description. 3 paragraphs, 2-3 sentence each, about 150-200 words. Output only the letter.
 - Don't use phrases like: "aligns directly", "based on your requirements"
+
+${extraRules}
 
 # JOB OFFER
 Title: ${offer.title}

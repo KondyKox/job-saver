@@ -4,9 +4,14 @@ import { offers } from "@/db/schema";
 import StatusSelect from "./StatusSelect";
 import { Trash } from "lucide-react";
 import Link from "next/link";
-import { desc } from "drizzle-orm";
+import { desc, ne } from "drizzle-orm";
+import { isExpired } from "@/lib/offer";
+import Badge from "./Badge";
+import { connection } from "next/server";
 
 const OffersList = async () => {
+  await connection();
+
   const allOffers = await db
     .select({
       id: offers.id,
@@ -14,11 +19,15 @@ const OffersList = async () => {
       company: offers.company,
       url: offers.url,
       status: offers.status,
+      expiresAt: offers.expiresAt,
+      remote: offers.remote,
+      location: offers.location,
     })
     .from(offers)
+    .where(ne(offers.status, "dismissed"))
     .orderBy(desc(offers.createdAt));
 
-  if (!allOffers || allOffers.length === 0)
+  if (allOffers.length === 0)
     return (
       <p className="rounded-2xl p-4 bg-neutral-700 text-xl">
         No saved job offers
@@ -48,6 +57,11 @@ const OffersList = async () => {
           </div>
 
           <span className="text-base text-neutral-400">{o.company}</span>
+          <div className="flex flex-wrap gap-2">
+            {o.location && <Badge className="text-neutral-500 italic">{o.location}</Badge>}
+            {o.remote && <Badge className="text-green-400">{o.remote}</Badge>}
+            {isExpired(o) && <Badge className="text-red-400">Expired</Badge>}
+          </div>
 
           <div className="flex justify-between items-center mt-2">
             <a

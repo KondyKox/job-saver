@@ -34,3 +34,13 @@ export const offers = pgTable("offers", {
     .notNull()
     .defaultNow(),
 });
+
+export const settings = pgTable("settings", {
+  id: integer("id").primaryKey().default(1),
+  firstName: text("first_name").notNull().default(""),
+  lastName: text("last_name").notNull().default(""),
+  email: text("email").notNull().default(""),
+  phone: text("phone").notNull().default(""),
+  profile: text("profile").notNull().default(""),
+  aiRules: text("ai_rules").notNull().default(""),
+});

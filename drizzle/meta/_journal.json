@@ -36,6 +36,13 @@
       "when": 1796930671368,
       "tag": "0004_black_doctor_spectrum",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1798404257950,
+      "tag": "0005_chilly_stephen_strange",
+      "breakpoints": true
     }
   ]
 }

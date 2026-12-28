@@ -97,6 +97,23 @@ export const deleteOffer = async (formData: FormData) => {
   redirect("/");
 };
 
+export const saveDescription = async (offerId: number, text: string) => {
+  if (!Number.isInteger(offerId) || offerId <= 0) return { ok: false as const };
+  if (text.length > 20_000) return { ok: false as const };
+
+  try {
+    await db
+      .update(offers)
+      .set({ description: text.trim() || null })
+      .where(eq(offers.id, offerId));
+    revalidatePath(`/offers/${offerId}`);
+    return { ok: true as const };
+  } catch (err) {
+    console.error("Error saving description:", err);
+    return { ok: false as const };
+  }
+};
+
 export const scrapeOffer = async (rawUrl: string) => {
   try {
     const url = normalizeUrl(rawUrl);

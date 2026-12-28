@@ -58,8 +58,8 @@ const OffersList = async () => {
 
           <span className="text-base text-neutral-400">{o.company}</span>
           <div className="flex flex-wrap gap-2">
-            {o.location && <Badge className="text-neutral-500 italic">{o.location}</Badge>}
-            {o.remote && <Badge className="text-green-400">Remote</Badge>}
+            {o.location && <Badge className="text-neutral-200 italic">{o.location}</Badge>}
+            {o.remote && <Badge className="text-neutral-200">Remote</Badge>}
             {isExpired(o) && <Badge className="text-red-400">Expired</Badge>}
           </div>
 

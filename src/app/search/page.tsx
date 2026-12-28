@@ -12,10 +12,7 @@ export default function SearchPage({
   return (
     <main>
       <GoBackButton />
-      <form
-        action="/search"
-        className="flex flex-col gap-2 bg-neutral-800 rounded-2xl px-4 py-8"
-      >
+      <form action="/search" className="form">
         <div className="field">
           <input
             type="text"

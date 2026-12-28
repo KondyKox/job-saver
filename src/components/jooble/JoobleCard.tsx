@@ -1,9 +1,10 @@
 import Badge from "../Badge";
 import { JoobleJob } from "@/lib/jooble";
+import SaveJobButton from "./SaveJobButton";
 
 const JoobleCard = ({ job }: { job: JoobleJob }) => {
   return (
-    <li className="flex flex-col gap-3 w-full p-4 bg-neutral-900 rounded-xl max-h-75 overflow-y-auto">
+    <li className="flex flex-col gap-3 w-full p-4 bg-neutral-900 rounded-xl">
       <h2>{job.title}</h2>
 
       <span className="text-base text-neutral-400">{job.company}</span>
@@ -18,19 +19,20 @@ const JoobleCard = ({ job }: { job: JoobleJob }) => {
 
       {job.description && (
         <div className="p-2 rounded-2xl bg-neutral-700">
-          <p className="whitespace-pre-wrap">{job.description}</p>
+          <p className="whitespace-pre-wrap line-clamp-4">{job.description}</p>
         </div>
       )}
 
-      <div className="flex justify-between items-center mt-2">
+      <div className="flex items-stretch gap-2 mt-auto">
         <a
           href={job.url}
           target="_blank"
           rel="noopener noreferrer"
-          className="btn link"
+          className="btn link text-center"
         >
           Check offer
         </a>
+        <SaveJobButton job={job} />
       </div>
     </li>
   );

@@ -4,6 +4,7 @@ import { cacheLife } from "next/cache";
 import { db } from "@/db";
 import { offers } from "@/db/schema";
 import { inArray } from "drizzle-orm";
+import { connection } from "next/server";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 
@@ -45,6 +46,7 @@ const JoobleResults = async ({
     return <p className="text-red-400">Search failed. Try again later.</p>;
   }
 
+  await connection();
   const urls = result.jobs.map((j) => j.url);
   const saved = await db
     .select({ id: offers.id, url: offers.url, status: offers.status })

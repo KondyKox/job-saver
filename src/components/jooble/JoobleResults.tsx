@@ -4,27 +4,42 @@ import { cacheLife } from "next/cache";
 import { db } from "@/db";
 import { offers } from "@/db/schema";
 import { inArray } from "drizzle-orm";
+import Link from "next/link";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 
-export type SearchParams = Promise<{ keywords?: string; location?: string }>;
+export type SearchParams = Promise<{
+  keywords?: string;
+  location?: string;
+  page?: string;
+}>;
 
 const JoobleResults = async ({
   searchParams,
 }: {
   searchParams: SearchParams;
 }) => {
-  const { keywords, location } = await searchParams;
+  const { keywords, location, page } = await searchParams;
   if (!keywords || !location)
     return <p className="text-center">Type something</p>;
 
-  const cachedSearch = async (keywords: string, location: string) => {
+  const pageNumber = Math.max(1, Math.floor(Number(page)) || 1);
+
+  const cachedSearch = async (
+    keywords: string,
+    location: string,
+    page: number,
+  ) => {
     "use cache";
     cacheLife("hours");
-    return searchJooble(keywords, location);
+    return searchJooble(keywords, location, page);
   };
+
+  const pageHref = (p: number) =>
+    `/search?${new URLSearchParams({ keywords, location, page: String(p) })}`;
 
   let result;
   try {
-    result = await cachedSearch(keywords, location);
+    result = await cachedSearch(keywords, location, pageNumber);
   } catch (err) {
     console.error("Jooble search failed:", err);
     return <p className="text-red-400">Search failed. Try again later.</p>;
@@ -51,6 +66,37 @@ const JoobleResults = async ({
           <JoobleCard key={j.url} job={j} savedId={savedByUrl.get(j.url)?.id} />
         ))}
       </ul>
+      <nav className="flex justify-between items-center mt-4">
+        {pageNumber > 1 ? (
+          <Link
+            href={pageHref(pageNumber - 1)}
+            prefetch={false}
+            className="btn group"
+          >
+            <ArrowLeft
+              size={18}
+              className="group-hover:scale-125 transition-transform duration-200"
+            />
+          </Link>
+        ) : (
+          <span />
+        )}
+        <span>Page {pageNumber}</span>
+        {result.jobs.length > 0 ? (
+          <Link
+            href={pageHref(pageNumber + 1)}
+            prefetch={false}
+            className="btn group"
+          >
+            <ArrowRight
+              size={18}
+              className="group-hover:scale-125 transition-transform duration-200"
+            />
+          </Link>
+        ) : (
+          <span />
+        )}
+      </nav>
     </section>
   );
 };

@@ -22,7 +22,7 @@ const AddOfferForm = () => {
   const [scrapeMsg, setScrapeMsg] = useState<Msg | null>(null);
   const [scraping, startScraping] = useTransition();
 
-  const [state, formAction, pending] = useActionState(
+  const [state, formAction] = useActionState(
     async (prev: unknown, formData: FormData) => {
       const result = await addOffer(prev, formData);
       if (!result) {

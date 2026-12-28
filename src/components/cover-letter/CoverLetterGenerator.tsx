@@ -151,7 +151,7 @@ const CoverLetterGenerator = ({
             {saveState === "saving" && "Saving..."}
             {saveState === "saved" && "Saved"}
             {saveState === "error" && (
-              <span className="text-red-400">Couldn't save, try again</span>
+              <span className="text-red-400">Couldn&apos;t save, try again</span>
             )}
           </p>
 

@@ -43,6 +43,13 @@
       "when": 1798404257950,
       "tag": "0005_chilly_stephen_strange",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798497377583,
+      "tag": "0006_next_butterfly",
+      "breakpoints": true
     }
   ]
 }

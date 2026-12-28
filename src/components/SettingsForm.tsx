@@ -8,10 +8,7 @@ const SettingsForm = async () => {
   const s = await getSettings();
 
   return (
-    <form
-      action={saveSettings}
-      className="form"
-    >
+    <form action={saveSettings} className="form">
       <div className="field">
         <input
           type="text"
@@ -77,6 +74,28 @@ const SettingsForm = async () => {
           defaultValue={s.aiRules}
         />
         <label htmlFor="aiRules">AI Rules</label>
+      </div>
+
+      <div className="field">
+        <input
+          type="text"
+          id="searchKeywords"
+          name="searchKeywords"
+          placeholder=" "
+          defaultValue={s.searchKeywords}
+        />
+        <label htmlFor="searchKeywords">Search Keywords</label>
+      </div>
+
+      <div className="field">
+        <input
+          type="text"
+          id="searchLocation"
+          name="searchLocation"
+          placeholder=" "
+          defaultValue={s.searchLocation}
+        />
+        <label htmlFor="searchLocation">Search Location</label>
       </div>
 
       <SubmitButton />

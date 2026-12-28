@@ -14,6 +14,8 @@ export const saveSettings = async (formData: FormData) => {
     phone: field("phone"),
     profile: field("profile"),
     aiRules: field("aiRules"),
+    searchKeywords: field("searchKeywords"),
+    searchLocation: field("searchLocation"),
   };
 
   try {

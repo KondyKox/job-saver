@@ -43,4 +43,6 @@ export const settings = pgTable("settings", {
   phone: text("phone").notNull().default(""),
   profile: text("profile").notNull().default(""),
   aiRules: text("ai_rules").notNull().default(""),
+  searchKeywords: text("search_keywords").notNull().default(""),
+  searchLocation: text("search_location").notNull().default(""),
 });

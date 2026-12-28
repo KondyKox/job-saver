@@ -72,6 +72,7 @@ const JoobleResults = async ({
             href={pageHref(pageNumber - 1)}
             prefetch={false}
             className="btn group"
+            aria-label="Previous page"
           >
             <ArrowLeft
               size={18}
@@ -87,6 +88,7 @@ const JoobleResults = async ({
             href={pageHref(pageNumber + 1)}
             prefetch={false}
             className="btn group"
+            aria-label="Next page"
           >
             <ArrowRight
               size={18}

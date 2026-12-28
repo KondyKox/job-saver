@@ -1,8 +1,10 @@
 import { getSettings } from "@/lib/settings";
 import { SearchParams } from "./jooble/JoobleResults";
+import { connection } from "next/server";
 
 const SearchForm = async ({ searchParams }: { searchParams: SearchParams }) => {
   const { keywords, location } = await searchParams;
+  await connection();
   const s = await getSettings();
 
   return (

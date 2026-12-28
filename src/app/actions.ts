@@ -1,7 +1,7 @@
 "use server";
 
 import { db } from "@/db";
-import { offers, statusEnum } from "@/db/schema";
+import { offers, settings, statusEnum } from "@/db/schema";
 import { generateCoverLetter } from "@/lib/cover-letter";
 import { salaryToColumns } from "@/lib/salary";
 import {
@@ -68,6 +68,7 @@ export const addOffer = async (_prev: unknown, formData: FormData) => {
   }
 };
 
+// OFFERS
 export const updateStatus = async (formData: FormData) => {
   const id = Number(formData.get("id"));
   const status = String(formData.get("status"));
@@ -98,6 +99,7 @@ export const deleteOffer = async (formData: FormData) => {
   redirect("/");
 };
 
+// SCRAPER & COVER LETTER
 export const generateCoverLetterAction = async (
   _prev: unknown,
   formData: FormData,
@@ -191,5 +193,29 @@ export const scrapeOffer = async (rawUrl: string) => {
       ok: false as const,
       message: "Couldn't read this offer. Fill in the fields manually.",
     };
+  }
+};
+
+// SETTINGS
+export const saveSettings = async (formData: FormData) => {
+  const field = (name: string) => formData.get(name)?.toString().trim() ?? "";
+
+  const data = {
+    firstName: field("firstName"),
+    lastName: field("lastName"),
+    email: field("email"),
+    phone: field("phone"),
+    profile: field("profile"),
+    aiRules: field("aiRules"),
+  };
+
+  try {
+    await db
+      .insert(settings)
+      .values({ id: 1, ...data })
+      .onConflictDoUpdate({ target: settings.id, set: data });
+    revalidatePath("/", "layout");
+  } catch (err) {
+    console.error("Error saving settings:", err);
   }
 };

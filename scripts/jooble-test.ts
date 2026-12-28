@@ -1,9 +1,9 @@
 import { parseJoobleSalary, searchJooble } from "@/lib/jooble";
 
 async function main() {
-  const { total, jobs } = await searchJooble("frontend", "Poland");
+  // const { total, jobs } = await searchJooble("frontend", "Poland");
 
-  console.log(total, jobs.length);
+  // console.log(total, jobs.length);
   // console.log(jobs.slice(0, 3));
   // console.log(jobs.map((j) => j.salary).filter((s) => s !== null));
   for (const s of [

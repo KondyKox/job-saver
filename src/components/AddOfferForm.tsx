@@ -90,7 +90,7 @@ const AddOfferForm = () => {
             onChange={(e) => setUrl(e.target.value)}
             onPaste={(e) => {
               const pasted = e.clipboardData.getData("text").trim();
-              if (pasted.startsWith("http")) handleScrape();
+              if (pasted.startsWith("http")) handleScrape(pasted);
             }}
             onKeyDown={(e) => {
               if (e.key === "Enter") {

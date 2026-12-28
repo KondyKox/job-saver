@@ -23,6 +23,7 @@ const SaveJobButton = ({ job }: { job: JoobleJob }) => {
       <input type="hidden" name="company" value={job.company} />
       <input type="hidden" name="url" value={job.url} />
       <input type="hidden" name="location" defaultValue={job.location ?? ""} />
+      <input type="hidden" name="salary" defaultValue={job.salary ?? ""} />
       <input
         type="hidden"
         name="description"

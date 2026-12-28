@@ -10,7 +10,7 @@ const SettingsForm = async () => {
   return (
     <form
       action={saveSettings}
-      className="flex flex-col gap-2 bg-neutral-800 rounded-2xl px-4 py-8"
+      className="form"
     >
       <div className="field">
         <input

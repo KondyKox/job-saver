@@ -2,6 +2,7 @@
 
 import { db } from "@/db";
 import { offers, statusEnum } from "@/db/schema";
+import { parseJoobleSalary } from "@/lib/jooble";
 import { salaryToColumns } from "@/lib/salary";
 import {
   FetchError,
@@ -29,6 +30,7 @@ const scrapeDetails = async (url: string) => {
       ...salaryToColumns(offer.salary),
     };
   } catch (err) {
+    if (err instanceof UrlNotAllowedError) return {};
     console.warn("No extra details for offer:", url, err);
     return {};
   }
@@ -41,6 +43,9 @@ export const addOffer = async (_prev: unknown, formData: FormData) => {
   const title = formData.get("title")?.toString().trim() ?? "";
   const company = formData.get("company")?.toString().trim() ?? "";
   const description = formData.get("description")?.toString().trim() || null;
+  const location = formData.get("location")?.toString().trim() || null;
+  const salaryText = formData.get("salary")?.toString().trim() || null;
+  const salary = salaryText ? parseJoobleSalary(salaryText) : null;
 
   if (!title || !company) return { message: "Missing title or company." };
 
@@ -59,7 +64,15 @@ export const addOffer = async (_prev: unknown, formData: FormData) => {
     const details = await scrapeDetails(url);
     await db
       .insert(offers)
-      .values({ ...details, title, company, description, url });
+      .values({
+        location,
+        ...salaryToColumns(salary),
+        ...details,
+        title,
+        company,
+        description,
+        url,
+      });
     revalidatePath("/");
   } catch (err) {
     console.error("Error adding an offer:", err);

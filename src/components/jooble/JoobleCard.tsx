@@ -1,8 +1,15 @@
 import Badge from "../Badge";
 import { JoobleJob } from "@/lib/jooble";
 import SaveJobButton from "./SaveJobButton";
+import Link from "next/link";
 
-const JoobleCard = ({ job }: { job: JoobleJob }) => {
+const JoobleCard = ({
+  job,
+  savedId,
+}: {
+  job: JoobleJob;
+  savedId: number | undefined;
+}) => {
   return (
     <li className="flex flex-col gap-3 w-full p-4 bg-neutral-900 rounded-xl">
       <h2>{job.title}</h2>
@@ -32,7 +39,16 @@ const JoobleCard = ({ job }: { job: JoobleJob }) => {
         >
           Check offer
         </a>
-        <SaveJobButton job={job} />
+        {savedId ? (
+          <Link
+            href={`/offers/${savedId}`}
+            className="btn w-full text-center text-green-400"
+          >
+            Saved, open it
+          </Link>
+        ) : (
+          <SaveJobButton job={job} />
+        )}
       </div>
     </li>
   );

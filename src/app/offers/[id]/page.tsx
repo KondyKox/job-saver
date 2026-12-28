@@ -1,5 +1,6 @@
-import { deleteOffer, updateStatus } from "@/app/actions";
+import { deleteOffer, updateStatus } from "@/app/actions/offers";
 import CoverLetterGenerator from "@/components/cover-letter/CoverLetterGenerator";
+import DescriptionEditor from "@/components/DescriptionEditor";
 import GoBackButton from "@/components/GoBackButton";
 import StatusSelect from "@/components/StatusSelect";
 import { db } from "@/db";
@@ -130,13 +131,13 @@ async function OfferDetails({ params }: Props) {
         </div>
       </header>
 
-      <section className="rounded-2xl p-4 bg-neutral-700 max-h-96 overflow-y-auto flex flex-col gap-2 field-sizing-content">
+      <section className="rounded-2xl p-4 bg-neutral-700 flex flex-col gap-2">
         <h2>Job description</h2>
-        {offer.description ? (
-          <p className="whitespace-pre-wrap">{offer.description}</p>
-        ) : (
-          <p className="text-xl text-red-300">No description</p>
-        )}
+        <DescriptionEditor
+          key={offer.id}
+          offerId={offer.id}
+          initialDescription={offer.description}
+        />
       </section>
 
       <CoverLetterGenerator

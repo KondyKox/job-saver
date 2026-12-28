@@ -1,6 +1,6 @@
 "use client";
 
-import { addOffer, scrapeOffer } from "@/app/actions";
+import { addOffer, scrapeOffer } from "@/app/actions/offers";
 import { Link2, LoaderCircle, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { useActionState, useState, useTransition } from "react";
@@ -22,7 +22,7 @@ const AddOfferForm = () => {
   const [scrapeMsg, setScrapeMsg] = useState<Msg | null>(null);
   const [scraping, startScraping] = useTransition();
 
-  const [state, formAction, pending] = useActionState(
+  const [state, formAction] = useActionState(
     async (prev: unknown, formData: FormData) => {
       const result = await addOffer(prev, formData);
       if (!result) {

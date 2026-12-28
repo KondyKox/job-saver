@@ -1,6 +1,6 @@
 "use client";
 
-import { generateCoverLetterAction, saveCoverLetter } from "@/app/actions";
+import { generateCoverLetterAction, saveCoverLetter } from "@/app/actions/cover-letter";
 import { Check, Copy, Download } from "lucide-react";
 import { useActionState, useRef, useState } from "react";
 import type { FocusEvent } from "react";
@@ -151,7 +151,7 @@ const CoverLetterGenerator = ({
             {saveState === "saving" && "Saving..."}
             {saveState === "saved" && "Saved"}
             {saveState === "error" && (
-              <span className="text-red-400">Couldn't save, try again</span>
+              <span className="text-red-400">Couldn&apos;t save, try again</span>
             )}
           </p>
 

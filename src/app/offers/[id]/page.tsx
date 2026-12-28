@@ -1,13 +1,12 @@
 import { deleteOffer, updateStatus } from "@/app/actions";
 import CoverLetterGenerator from "@/components/cover-letter/CoverLetterGenerator";
+import GoBackButton from "@/components/GoBackButton";
 import StatusSelect from "@/components/StatusSelect";
 import { db } from "@/db";
 import { offers } from "@/db/schema";
 import { getApplicant } from "@/lib/applicant";
 import { formatSalary, rowToSalary } from "@/lib/salary";
 import { eq } from "drizzle-orm";
-import { ArrowLeft } from "lucide-react";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
@@ -46,19 +45,15 @@ async function OfferDetails({ params }: Props) {
 
   return (
     <main>
-      <Link
-        href="/"
-        className="text-neutral-400 hover:text-white hover:bg-red-400 px-4 py-2 rounded-2xl transition-colors duration-200 
-                    w-fit absolute top-4 left-4 flex justify-center items-center gap-2"
-      >
-        <ArrowLeft size={18} /> <span className="hidden md:block">Go Back</span>
-      </Link>
+      <GoBackButton />
 
       <header className="flex flex-col justify-center items-center gap-2 bg-neutral-800 rounded-2xl p-4">
         <h1 className="text-3xl md:text-4xl lg:text-5xl">{offer.title}</h1>
         <p className="text-lg text-neutral-400">
           <span className="font-semibold">{offer.company}</span>
-          {offer.location && <span className="italic"> - {offer.location}</span>}
+          {offer.location && (
+            <span className="italic"> - {offer.location}</span>
+          )}
         </p>
 
         {(offer.postedAt ||

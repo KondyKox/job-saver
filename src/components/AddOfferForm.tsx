@@ -4,6 +4,7 @@ import { addOffer, scrapeOffer } from "@/app/actions";
 import { Link2, LoaderCircle, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { useActionState, useState, useTransition } from "react";
+import SubmitButton from "./SubmitButton";
 
 type Msg = { type: "ok" | "warn" | "error"; text: string; href?: string };
 
@@ -175,13 +176,7 @@ const AddOfferForm = () => {
 
       {state?.message && <p className="text-red-400">{state.message}</p>}
 
-      <button
-        type="submit"
-        disabled={pending || scraping}
-        className="btn border-4 border-green-700 w-full bg-green-500 hover:bg-green-700"
-      >
-        Add
-      </button>
+      <SubmitButton />
     </form>
   );
 };

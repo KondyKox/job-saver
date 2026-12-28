@@ -1,4 +1,4 @@
-import { deleteOffer, updateStatus } from "@/app/actions";
+import { deleteOffer, updateStatus } from "@/app/actions/offers";
 import { db } from "@/db";
 import { offers } from "@/db/schema";
 import StatusSelect from "./StatusSelect";

@@ -1,6 +1,6 @@
 "use client";
 
-import { addOffer, scrapeOffer } from "@/app/actions";
+import { addOffer, scrapeOffer } from "@/app/actions/offers";
 import { Link2, LoaderCircle, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { useActionState, useState, useTransition } from "react";

@@ -1,6 +1,6 @@
 "use client";
 
-import { generateCoverLetterAction, saveCoverLetter } from "@/app/actions";
+import { generateCoverLetterAction, saveCoverLetter } from "@/app/actions/cover-letter";
 import { Check, Copy, Download } from "lucide-react";
 import { useActionState, useRef, useState } from "react";
 import type { FocusEvent } from "react";

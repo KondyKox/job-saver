@@ -1,4 +1,4 @@
-import { saveSettings } from "@/app/actions";
+import { saveSettings } from "@/app/actions/settings";
 import { getSettings } from "@/lib/settings";
 import { connection } from "next/server";
 import SubmitButton from "./SubmitButton";

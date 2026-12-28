@@ -1,4 +1,4 @@
-import { deleteOffer, updateStatus } from "@/app/actions";
+import { deleteOffer, updateStatus } from "@/app/actions/offers";
 import CoverLetterGenerator from "@/components/cover-letter/CoverLetterGenerator";
 import GoBackButton from "@/components/GoBackButton";
 import StatusSelect from "@/components/StatusSelect";

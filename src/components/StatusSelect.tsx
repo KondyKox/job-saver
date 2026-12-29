@@ -8,6 +8,7 @@ const statusColor: Record<Status, string> = {
   interview: "text-yellow-500",
   rejected: "text-red-500",
   dismissed: "text-neutral-500",
+  new: "text-purple-400",
 };
 
 const StatusSelect = ({ current }: { current: Status }) => {

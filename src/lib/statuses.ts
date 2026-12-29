@@ -4,5 +4,6 @@ export const STATUSES = [
   "interview",
   "rejected",
   "dismissed",
+  "new",
 ] as const;
 export type Status = (typeof STATUSES)[number];

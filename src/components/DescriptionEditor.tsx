@@ -1,13 +1,17 @@
 "use client";
 
-import { saveDescription } from "@/app/actions/offers";
 import { useRef, useState } from "react";
 import type { FocusEvent } from "react";
 
-type Props = { offerId: number; initialDescription: string | null };
+type Props = {
+  offerId: number;
+  initialDescription: string | null;
+  /** Server action in the app, localStorage in the demo. */
+  onSave: (offerId: number, text: string) => Promise<{ ok: boolean }>;
+};
 
-const DescriptionEditor = ({ offerId, initialDescription }: Props) => {
-  // what the DB has right now, so an untouched field doesn't trigger a save
+const DescriptionEditor = ({ offerId, initialDescription, onSave }: Props) => {
+  // what is stored right now, so an untouched field doesn't trigger a save
   const lastSaved = useRef(initialDescription ?? "");
   const [saveState, setSaveState] = useState<
     "idle" | "saving" | "saved" | "error"
@@ -18,7 +22,7 @@ const DescriptionEditor = ({ offerId, initialDescription }: Props) => {
     if (value === lastSaved.current) return;
 
     setSaveState("saving");
-    const result = await saveDescription(offerId, value);
+    const result = await onSave(offerId, value);
 
     if (result.ok) {
       lastSaved.current = value;

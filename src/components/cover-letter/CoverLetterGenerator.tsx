@@ -1,10 +1,12 @@
 "use client";
 
-import { generateCoverLetterAction, saveCoverLetter } from "@/app/actions/cover-letter";
 import { Check, Copy, Download } from "lucide-react";
 import { useActionState, useRef, useState } from "react";
 import type { FocusEvent } from "react";
-import { GeneratorProps } from "./types";
+import type { GenerateAction, GeneratorProps } from "./types";
+
+/** Hooks can't be conditional, so the demo needs something to pass to useActionState. */
+const generationDisabled: GenerateAction = async () => undefined;
 
 const CoverLetterGenerator = ({
   offerId,
@@ -12,9 +14,11 @@ const CoverLetterGenerator = ({
   companyName,
   applicant,
   initialCoverLetter,
+  onSave,
+  onGenerate,
 }: GeneratorProps) => {
   const [state, formAction, isPending] = useActionState(
-    generateCoverLetterAction,
+    onGenerate ?? generationDisabled,
     undefined,
   );
   const coverLetterRef = useRef<HTMLTextAreaElement>(null);
@@ -30,7 +34,7 @@ const CoverLetterGenerator = ({
     if (value === lastSaved.current) return;
 
     setSaveState("saving");
-    const result = await saveCoverLetter(offerId, value);
+    const result = await onSave(offerId, value);
 
     if (result.ok) {
       lastSaved.current = value;
@@ -107,10 +111,10 @@ const CoverLetterGenerator = ({
         <input type="hidden" name="id" id="id" value={offerId} />
         <button
           className={
-            "btn border-2 w-full text-xs border-green-500 text-green-500 hover:text-white hover:bg-green-400"
+            "btn border-2 w-full text-xs border-green-500 text-green-500 hover:text-white hover:bg-green-400 disabled:opacity-50"
           }
           title="Generate cover letter"
-          disabled={isPending}
+          disabled={isPending || !onGenerate}
         >
           {isPending ? (
             <span className="inline-flex gap-1">
@@ -128,6 +132,11 @@ const CoverLetterGenerator = ({
             "Generate Cover Letter"
           )}
         </button>
+        {!onGenerate && (
+          <p className="mt-2 text-xs text-center text-neutral-400">
+            AI generation is off in the demo. Editing, copying and the PDF work.
+          </p>
+        )}
         {state?.message && (
           <p className="text-sm text-red-400">{state.message}</p>
         )}

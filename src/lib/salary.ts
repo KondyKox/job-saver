@@ -59,3 +59,23 @@ export function formatSalary(salary: Salary): string {
   const per = unit ? ` / ${UNIT_LABELS[unit] ?? unit.toLowerCase()}` : "";
   return `${amount} ${currency}${per}`;
 }
+
+const JOOBLE_UNITS: Record<string, string> = { "stawka godzinowa": "HOUR" };
+const JOOBLE_SALARY = /^(\d+)(?:\s*-\s*(\d+))?\s*zł(?:\s*\/\s*(.+))?$/;
+
+/** "110 - 120 zł / stawka godzinowa" -> Salary, or null for a format we don't know. */
+export const parseJoobleSalary = (text: string): Salary | null => {
+  const match = text.trim().match(JOOBLE_SALARY);
+  if (!match) return null;
+
+  const [, min, max, unitText] = match;
+  const unit = unitText ? (JOOBLE_UNITS[unitText] ?? null) : null;
+  if (unitText && !unit) return null;
+
+  return {
+    min: Number(min),
+    max: max ? Number(max) : Number(min),
+    currency: "PLN",
+    unit,
+  };
+};

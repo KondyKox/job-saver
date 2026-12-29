@@ -1,36 +1,85 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Job Saver
 
-## Getting Started
+Save job offers from different sites in one place, track where you applied and write cover letters with AI.
 
-First, run the development server:
+**[Try the demo](https://jobsaver-lac.vercel.app/demo)** (no account, everything you save stays in your browser)
+
+![List of saved offers](docs/screenshots/offers.png)
+
+I built it for my own job hunt, so the main app has one user and sits behind a password. The demo is open to everyone.
+
+## Features
+
+- **Add an offer from a link.** Paste a JustJoin.it URL and the title, company, description, salary and dates fill in. Other offers can be added by hand.
+- **Search for jobs** through the Jooble API and save an offer with one click. Offers you already saved are marked, dismissed ones are hidden.
+- **Track the status:** saved, applied, interview, rejected, dismissed.
+- **Generate a cover letter** with Google Gemini, based on the offer and your profile. Then edit it, copy it or download it as a PDF.
+
+![Offer page with a cover letter](docs/screenshots/offer.png)
+
+## Demo and the full app
+
+|                 | Demo (`/demo`)                  | Full app (`/`)       |
+| --------------- | ------------------------------- | -------------------- |
+| Password        | no                              | yes                  |
+| Data            | `localStorage`                  | PostgreSQL           |
+| Job search      | live, with a daily limit        | live                 |
+| Add from a link | live, with a daily limit        | live                 |
+| Cover letters   | edit, copy and PDF, no AI       | AI, edit, copy, PDF  |
+| Settings        | contact details, search defaults | also profile and AI rules |
+
+## Tech stack
+
+Next.js 16 (App Router, Cache Components), React 19, TypeScript, Tailwind CSS 4, PostgreSQL with Drizzle ORM, Google Gemini, cheerio, react-pdf. Hosted on Vercel and Neon.
+
+## How it works
+
+- **Scraper.** Job boards put a schema.org `JobPosting` in their pages for Google. The scraper reads that instead of the visible HTML, so a redesign of the site doesn't break it. It only opens hosts from an allowlist, uses an honest User-Agent and doesn't get around sites that block bots (Pracuj.pl does).
+- **Password gate.** `src/proxy.ts` checks every request except the demo. Without the password only `GET` works, because a server action is a `POST` that can be sent to any page.
+- **Demo.** It uses the same components as the app. They get their save functions as props: server actions in the app, `localStorage` versions in the demo.
+- **API limits.** Jooble allows 100 requests a day, so results are cached and the demo has its own daily limit, counted in Postgres.
+
+## Run it locally
+
+You need Node.js 20.9 or newer and Docker.
 
 ```bash
+git clone https://github.com/KondyKox/job-saver.git
+cd job-saver
+npm install
+cp .env.example .env   # then fill it in, see below
+docker compose up -d
+npm run db:migrate
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000. The browser asks for a login: the user name can be anything, the password is `APP_PASSWORD`. The demo is at http://localhost:3000/demo.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Variable            | What it is                                                                 |
+| ------------------- | -------------------------------------------------------------------------- |
+| `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` | Used by Docker to create the database      |
+| `DATABASE_URL`      | Connection string with the same values                                     |
+| `GEMINI_API_KEY`    | From [Google AI Studio](https://aistudio.google.com/api-keys)              |
+| `JOOBLE_API_KEY`    | From [Jooble](https://jooble.org/api/about). The app searches Polish offers |
+| `APP_PASSWORD`      | Password to the full app                                                   |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Before generating a cover letter, fill in your profile in Settings. The AI only uses facts from there.
 
-## Learn More
+## Project structure
 
-To learn more about Next.js, take a look at the following resources:
+```
+src/
+  app/            pages, server actions, public demo API
+  components/     UI, shared by the app and the demo
+  components/demo demo versions of the pages
+  db/             Drizzle schema and client
+  lib/            scraper, Jooble, Gemini, salary parsing
+  lib/demo/       localStorage store, example offers, daily limit
+  proxy.ts        password gate
+drizzle/          SQL migrations
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Plans
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- fetch new offers automatically and mark them as new
+- browser extension for saving offers from any site

@@ -1,31 +1,25 @@
-import { deleteOffer, updateStatus } from "@/app/actions/offers";
+import {
+  generateCoverLetterAction,
+  saveCoverLetter,
+} from "@/app/actions/cover-letter";
+import {
+  deleteOffer,
+  saveDescription,
+  updateStatus,
+} from "@/app/actions/offers";
 import CoverLetterGenerator from "@/components/cover-letter/CoverLetterGenerator";
 import DescriptionEditor from "@/components/DescriptionEditor";
 import GoBackButton from "@/components/GoBackButton";
-import StatusSelect from "@/components/StatusSelect";
+import OfferHeader from "@/components/OfferHeader";
 import { db } from "@/db";
 import { offers } from "@/db/schema";
 import { getApplicant } from "@/lib/applicant";
-import { formatSalary, rowToSalary } from "@/lib/salary";
 import { eq } from "drizzle-orm";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 
 type Props = { params: Promise<{ id: string }> };
-
-const formatDate = (date: Date) =>
-  date.toLocaleDateString("pl-PL", {
-    day: "2-digit",
-    month: "long",
-    year: "numeric",
-  });
-
-/** "FULL_TIME" -> "Full time" */
-const formatEmploymentType = (type: string) => {
-  const text = type.replaceAll("_", " ").toLowerCase();
-  return text.charAt(0).toUpperCase() + text.slice(1);
-};
 
 async function OfferDetails({ params }: Props) {
   await connection();
@@ -42,94 +36,15 @@ async function OfferDetails({ params }: Props) {
 
   if (!offer) notFound();
 
-  const salary = rowToSalary(offer);
-
   return (
     <main>
       <GoBackButton />
 
-      <header className="flex flex-col justify-center items-center gap-2 bg-neutral-800 rounded-2xl p-4">
-        <h1 className="text-3xl md:text-4xl lg:text-5xl">{offer.title}</h1>
-        <p className="text-lg text-neutral-400">
-          <span className="font-semibold">{offer.company}</span>
-          {offer.location && (
-            <span className="italic"> - {offer.location}</span>
-          )}
-        </p>
-
-        {(offer.postedAt ||
-          offer.expiresAt ||
-          offer.remote ||
-          offer.employmentType ||
-          salary) && (
-          <div className="flex flex-wrap justify-center items-stretch gap-2">
-            {(offer.postedAt || offer.expiresAt) && (
-              <div className="flex flex-col text-sm bg-neutral-700 rounded-xl py-2 px-4 w-fit">
-                {offer.postedAt && (
-                  <span>
-                    Posted{" "}
-                    <span className="text-green-400">
-                      {formatDate(offer.postedAt)}
-                    </span>
-                  </span>
-                )}
-                {offer.expiresAt && (
-                  <span>
-                    Expires{" "}
-                    <span className="text-red-400">
-                      {formatDate(offer.expiresAt)}
-                    </span>
-                  </span>
-                )}
-              </div>
-            )}
-
-            {(offer.remote || offer.employmentType) && (
-              <div className="flex flex-col text-sm bg-neutral-700 rounded-xl py-2 px-4 w-fit">
-                {offer.remote && <span className="font-semibold">Remote</span>}
-                {offer.employmentType && (
-                  <span>{formatEmploymentType(offer.employmentType)}</span>
-                )}
-              </div>
-            )}
-
-            {salary && (
-              <div className="flex items-center text-sm font-semibold bg-neutral-700 rounded-xl py-2 px-4 w-fit">
-                {formatSalary(salary)}
-              </div>
-            )}
-          </div>
-        )}
-
-        <div className="flex justify-between items-center gap-2 w-full mt-4">
-          <form
-            action={deleteOffer}
-            className="flex justify-center items-stretch gap-2"
-          >
-            <input type="hidden" name="id" value={offer.id} />
-
-            <a
-              href={offer.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn link"
-            >
-              Check offer
-            </a>
-            <button
-              className="btn border-2 border-red-500 text-red-500 hover:bg-red-500 hover:text-white italic font-bold text-xs"
-              title="Delete offer"
-            >
-              Delete
-            </button>
-          </form>
-
-          <form action={updateStatus} className="flex items-center gap-2">
-            <input type="hidden" name="id" value={offer.id} />
-            <StatusSelect key={offer.status} current={offer.status} />
-          </form>
-        </div>
-      </header>
+      <OfferHeader
+        offer={offer}
+        updateStatus={updateStatus}
+        deleteOffer={deleteOffer}
+      />
 
       <section className="rounded-2xl p-4 bg-neutral-700 flex flex-col gap-2">
         <h2>Job description</h2>
@@ -137,6 +52,7 @@ async function OfferDetails({ params }: Props) {
           key={offer.id}
           offerId={offer.id}
           initialDescription={offer.description}
+          onSave={saveDescription}
         />
       </section>
 
@@ -146,6 +62,8 @@ async function OfferDetails({ params }: Props) {
         companyName={offer.company}
         applicant={await getApplicant()}
         initialCoverLetter={offer.coverLetter}
+        onSave={saveCoverLetter}
+        onGenerate={generateCoverLetterAction}
       />
     </main>
   );

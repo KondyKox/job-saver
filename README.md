@@ -2,7 +2,7 @@
 
 Save job offers from different sites in one place, track where you applied and write cover letters with AI.
 
-**[Try the demo](https://jobsaver-lac.vercel.app/demo)** (no account, everything you save stays in your browser)
+**[Try the demo](https://jobsaving.vercel.app/demo)** (no account, everything you save stays in your browser)
 
 ![List of saved offers](docs/screenshots/offers.png)
 
@@ -12,7 +12,8 @@ I built it for my own job hunt, so the main app has one user and sits behind a p
 
 - **Add an offer from a link.** Paste a JustJoin.it URL and the title, company, description, salary and dates fill in. Other offers can be added by hand.
 - **Search for jobs** through the Jooble API and save an offer with one click. Offers you already saved are marked, dismissed ones are hidden.
-- **Track the status:** saved, applied, interview, rejected, dismissed.
+- **Fetch new offers every day.** A scheduled job searches Jooble with the keywords and location from Settings and saves what it finds as `new`. Offers you already have, or dismissed, are skipped.
+- **Track the status:** new, saved, applied, interview, rejected, dismissed.
 - **Generate a cover letter** with Google Gemini, based on the offer and your profile. Then edit it, copy it or download it as a PDF.
 
 ![Offer page with a cover letter](docs/screenshots/offer.png)
@@ -25,6 +26,7 @@ I built it for my own job hunt, so the main app has one user and sits behind a p
 | Data            | `localStorage`                  | PostgreSQL           |
 | Job search      | live, with a daily limit        | live                 |
 | Add from a link | live, with a daily limit        | live                 |
+| Daily fetch     | no                              | yes                  |
 | Cover letters   | edit, copy and PDF, no AI       | AI, edit, copy, PDF  |
 | Settings        | contact details, search defaults | also profile and AI rules |
 
@@ -35,8 +37,9 @@ Next.js 16 (App Router, Cache Components), React 19, TypeScript, Tailwind CSS 4,
 ## How it works
 
 - **Scraper.** Job boards put a schema.org `JobPosting` in their pages for Google. The scraper reads that instead of the visible HTML, so a redesign of the site doesn't break it. It only opens hosts from an allowlist, uses an honest User-Agent and doesn't get around sites that block bots (Pracuj.pl does).
-- **Password gate.** `src/proxy.ts` checks every request except the demo. Without the password only `GET` works, because a server action is a `POST` that can be sent to any page.
+- **Password gate.** `src/proxy.ts` checks every request except the demo. Without the password only `GET` requests to the demo work, because a server action is a `POST` that can be sent to any page.
 - **Demo.** It uses the same components as the app. They get their save functions as props: server actions in the app, `localStorage` versions in the demo.
+- **Daily fetch.** Vercel Cron calls `/api/cron/fetch-offers` once a day. That path skips the password gate and checks its own secret instead. Duplicates are found by link and by title + company, so a repeated run adds nothing twice.
 - **API limits.** Jooble allows 100 requests a day, so results are cached and the demo has its own daily limit, counted in Postgres.
 
 ## Run it locally
@@ -62,6 +65,7 @@ Open http://localhost:3000. The browser asks for a login: the user name can be a
 | `GEMINI_API_KEY`    | From [Google AI Studio](https://aistudio.google.com/api-keys)              |
 | `JOOBLE_API_KEY`    | From [Jooble](https://jooble.org/api/about). The app searches Polish offers |
 | `APP_PASSWORD`      | Password to the full app                                                   |
+| `CRON_SECRET`       | Long random string that protects the daily fetch                           |
 
 Before generating a cover letter, fill in your profile in Settings. The AI only uses facts from there.
 
@@ -81,5 +85,4 @@ drizzle/          SQL migrations
 
 ## Plans
 
-- fetch new offers automatically and mark them as new
 - browser extension for saving offers from any site

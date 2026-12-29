@@ -1,5 +1,7 @@
 import { ALLOWED_HOSTS, REQUEST_TIMEOUT_MS, USER_AGENT } from "./config";
 
+const MAX_REDIRECTS = 3;
+
 /**
  * The server answered, but with an error status (403, 404, 429...).
  * Check `status` instead of parsing the message.
@@ -46,7 +48,8 @@ export function assertAllowedUrl(raw: string): URL {
 
 /**
  * Downloads a page as HTML text, politely: allowlist check, honest
- * User-Agent and a timeout.
+ * User-Agent and a timeout. Redirects are followed by hand, so every hop
+ * goes through the allowlist and not just the first URL.
  *
  * @param raw URL of the page
  * @throws UrlNotAllowedError see `assertAllowedUrl`
@@ -54,13 +57,27 @@ export function assertAllowedUrl(raw: string): URL {
  * @throws TimeoutError (from fetch) when the server is too slow
  */
 export async function fetchHtml(raw: string): Promise<string> {
-  const url = assertAllowedUrl(raw);
-  const res = await fetch(url, {
-    headers: { "User-Agent": USER_AGENT, Accept: "text/html" },
-    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
-  });
-  if (!res.ok) throw new FetchError(res.status, raw);
-  return res.text();
+  const signal = AbortSignal.timeout(REQUEST_TIMEOUT_MS);
+  let url = assertAllowedUrl(raw);
+
+  for (let hop = 0; hop <= MAX_REDIRECTS; hop++) {
+    const res = await fetch(url, {
+      headers: { "User-Agent": USER_AGENT, Accept: "text/html" },
+      redirect: "manual",
+      signal,
+    });
+
+    const location = res.headers.get("location");
+    if (res.status >= 300 && res.status < 400 && location) {
+      url = assertAllowedUrl(new URL(location, url).toString());
+      continue;
+    }
+
+    if (!res.ok) throw new FetchError(res.status, raw);
+    return res.text();
+  }
+
+  throw new Error(`Too many redirects: ${raw}`);
 }
 
 /** Resolves after `ms` milliseconds. Use it between requests when crawling. */

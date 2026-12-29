@@ -10,3 +10,10 @@ export const isExpired = (
 
   return offer.expiresAt < new Date();
 };
+
+/**
+ * New and dismissed offers stay in the DB: the daily fetch skips offers it
+ * finds there, so a deleted one would come back the next morning.
+ */
+export const canDelete = (offer: Pick<Offer, "status">): boolean =>
+  offer.status !== "new" && offer.status !== "dismissed";

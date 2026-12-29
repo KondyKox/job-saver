@@ -1,5 +1,5 @@
 import type { offers } from "@/db/schema";
-import { isExpired } from "@/lib/offer";
+import { canDelete, isExpired } from "@/lib/offer";
 import { Trash } from "lucide-react";
 import Link from "next/link";
 import Badge from "./Badge";
@@ -76,7 +76,7 @@ const OfferCard = ({ offer: o, href, updateStatus, deleteOffer }: Props) => {
               Dismiss
             </button>
           </form>
-        ) : (
+        ) : canDelete(o) ? (
           <form action={deleteOffer}>
             <input type="hidden" name="id" value={o.id} />
             <button
@@ -86,7 +86,7 @@ const OfferCard = ({ offer: o, href, updateStatus, deleteOffer }: Props) => {
               <Trash size={14} />
             </button>
           </form>
-        )}
+        ) : null}
       </div>
     </li>
   );

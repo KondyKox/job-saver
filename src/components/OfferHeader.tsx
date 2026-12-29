@@ -1,4 +1,5 @@
 import type { offers } from "@/db/schema";
+import { canDelete } from "@/lib/offer";
 import { formatSalary, rowToSalary } from "@/lib/salary";
 import StatusSelect from "./StatusSelect";
 
@@ -92,7 +93,7 @@ const OfferHeader = ({ offer, updateStatus, deleteOffer }: Props) => {
           >
             Check offer
           </a>
-          {offer.status !== "new" && (
+          {canDelete(offer) && (
             <button
               className="btn border-2 border-red-500 text-red-500 hover:bg-red-500 hover:text-white italic font-bold text-xs"
               title="Delete offer"

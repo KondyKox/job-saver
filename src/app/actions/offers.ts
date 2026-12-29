@@ -1,7 +1,7 @@
 "use server";
 
 import { db } from "@/db";
-import { offers, statusEnum } from "@/db/schema";
+import { offers } from "@/db/schema";
 import { parseJoobleSalary, salaryToColumns } from "@/lib/salary";
 import {
   normalizeUrl,
@@ -9,11 +9,10 @@ import {
   scrapeErrorMessage,
   UrlNotAllowedError,
 } from "@/lib/scraper";
+import { isStatus } from "@/lib/statuses";
 import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-
-type Status = (typeof statusEnum.enumValues)[number];
 
 /** Extra posting fields for a new offer. Empty when the site can't be scraped, so manual adding still works. */
 const scrapeDetails = async (url: string) => {
@@ -34,9 +33,6 @@ const scrapeDetails = async (url: string) => {
     return {};
   }
 };
-
-const isStatus = (v: string): v is Status =>
-  (statusEnum.enumValues as readonly string[]).includes(v);
 
 export const addOffer = async (_prev: unknown, formData: FormData) => {
   const title = formData.get("title")?.toString().trim() ?? "";

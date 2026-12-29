@@ -1,6 +1,6 @@
 import { parseJoobleSalary, salaryToColumns } from "@/lib/salary";
 import { normalizeUrl } from "@/lib/scraper/normalize-url";
-import { STATUSES, type Status } from "@/lib/statuses";
+import { isStatus } from "@/lib/statuses";
 import { getDemoState, setDemoState } from "./store";
 import type {
   DemoOffer,
@@ -17,9 +17,6 @@ import type {
 
 const text = (formData: FormData, name: string) =>
   formData.get(name)?.toString().trim() ?? "";
-
-const isStatus = (v: string): v is Status =>
-  (STATUSES as readonly string[]).includes(v);
 
 const patchOffer = (id: number, patch: Partial<DemoOffer>): boolean =>
   setDemoState(({ offers }) => ({

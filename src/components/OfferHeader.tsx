@@ -30,9 +30,7 @@ const OfferHeader = ({ offer, updateStatus, deleteOffer }: Props) => {
       <h1 className="text-3xl md:text-4xl lg:text-5xl">{offer.title}</h1>
       <p className="text-lg text-neutral-400">
         <span className="font-semibold">{offer.company}</span>
-        {offer.location && (
-          <span className="italic"> - {offer.location}</span>
-        )}
+        {offer.location && <span className="italic"> - {offer.location}</span>}
       </p>
 
       {(offer.postedAt ||
@@ -94,12 +92,14 @@ const OfferHeader = ({ offer, updateStatus, deleteOffer }: Props) => {
           >
             Check offer
           </a>
-          <button
-            className="btn border-2 border-red-500 text-red-500 hover:bg-red-500 hover:text-white italic font-bold text-xs"
-            title="Delete offer"
-          >
-            Delete
-          </button>
+          {offer.status !== "new" && (
+            <button
+              className="btn border-2 border-red-500 text-red-500 hover:bg-red-500 hover:text-white italic font-bold text-xs"
+              title="Delete offer"
+            >
+              Delete
+            </button>
+          )}
         </form>
 
         <form action={updateStatus} className="flex items-center gap-2">

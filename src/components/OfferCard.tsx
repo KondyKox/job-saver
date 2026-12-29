@@ -27,9 +27,7 @@ type Props = {
 /** One offer on the list, shared by the app and the demo. */
 const OfferCard = ({ offer: o, href, updateStatus, deleteOffer }: Props) => {
   return (
-    <li
-      className="flex flex-col justify-center gap-3 w-full p-4 bg-neutral-900 rounded-xl max-h-75 overflow-y-auto"
-    >
+    <li className="flex flex-col gap-3 w-full p-4 bg-neutral-900 rounded-xl max-h-75 overflow-y-auto">
       <div className="flex justify-between items-start gap-2">
         <h2>
           <Link
@@ -46,13 +44,15 @@ const OfferCard = ({ offer: o, href, updateStatus, deleteOffer }: Props) => {
       </div>
 
       <span className="text-base text-neutral-400">{o.company}</span>
-      <div className="flex flex-wrap gap-2">
-        {o.location && <Badge className="text-neutral-200 italic">{o.location}</Badge>}
+      <div className="flex flex-wrap gap-2 mb-2">
+        {o.location && (
+          <Badge className="text-neutral-200 italic">{o.location}</Badge>
+        )}
         {o.remote && <Badge className="text-neutral-200">Remote</Badge>}
         {isExpired(o) && <Badge className="text-red-400">Expired</Badge>}
       </div>
 
-      <div className="flex justify-between items-center mt-2">
+      <div className="flex justify-between items-center mt-auto">
         <a
           href={o.url}
           target="_blank"
@@ -62,15 +62,31 @@ const OfferCard = ({ offer: o, href, updateStatus, deleteOffer }: Props) => {
           Check offer
         </a>
 
-        <form action={deleteOffer}>
-          <input type="hidden" name="id" value={o.id} />
-          <button
-            type="submit"
-            className="btn text-red-500 hover:text-white hover:bg-red-500"
-          >
-            <Trash size={14} />
-          </button>
-        </form>
+        {o.status === "new" ? (
+          <form action={updateStatus} className="flex gap-2">
+            <input type="hidden" name="id" value={o.id} />
+            <button name="status" value="saved" className="btn text-green-400">
+              Save
+            </button>
+            <button
+              name="status"
+              value="dismissed"
+              className="btn text-neutral-400"
+            >
+              Dismiss
+            </button>
+          </form>
+        ) : (
+          <form action={deleteOffer}>
+            <input type="hidden" name="id" value={o.id} />
+            <button
+              type="submit"
+              className="btn text-red-500 hover:text-white hover:bg-red-500"
+            >
+              <Trash size={14} />
+            </button>
+          </form>
+        )}
       </div>
     </li>
   );

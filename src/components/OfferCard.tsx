@@ -1,6 +1,5 @@
 import type { offers } from "@/db/schema";
-import { canDelete, isExpired } from "@/lib/offer";
-import { Trash } from "lucide-react";
+import { isExpired } from "@/lib/offer";
 import Link from "next/link";
 import Badge from "./Badge";
 import StatusSelect from "./StatusSelect";
@@ -21,11 +20,15 @@ type Props = {
   offer: Offer;
   href: string;
   updateStatus: (formData: FormData) => Promise<void>;
-  deleteOffer: (formData: FormData) => Promise<void>;
 };
 
-/** One offer on the list, shared by the app and the demo. */
-const OfferCard = ({ offer: o, href, updateStatus, deleteOffer }: Props) => {
+/**
+ * One offer on the list, shared by the app and the demo. There is no delete
+ * here: a deleted offer could come back with the next daily fetch, a dismissed one can't.
+ */
+const OfferCard = ({ offer: o, href, updateStatus }: Props) => {
+  const canSave = o.status === "new" || o.status === "dismissed";
+
   return (
     <li className="flex flex-col gap-3 w-full p-4 bg-neutral-900 rounded-xl max-h-75 overflow-y-auto">
       <div className="flex justify-between items-start gap-2">
@@ -62,31 +65,23 @@ const OfferCard = ({ offer: o, href, updateStatus, deleteOffer }: Props) => {
           Check offer
         </a>
 
-        {o.status === "new" ? (
-          <form action={updateStatus} className="flex gap-2">
-            <input type="hidden" name="id" value={o.id} />
+        <form action={updateStatus} className="flex gap-2">
+          <input type="hidden" name="id" value={o.id} />
+          {canSave && (
             <button name="status" value="saved" className="btn text-green-400">
               Save
             </button>
+          )}
+          {o.status !== "dismissed" && (
             <button
               name="status"
               value="dismissed"
-              className="btn text-neutral-400"
+              className="btn text-neutral-400 hover:text-white"
             >
               Dismiss
             </button>
-          </form>
-        ) : canDelete(o) ? (
-          <form action={deleteOffer}>
-            <input type="hidden" name="id" value={o.id} />
-            <button
-              type="submit"
-              className="btn text-red-500 hover:text-white hover:bg-red-500"
-            >
-              <Trash size={14} />
-            </button>
-          </form>
-        ) : null}
+          )}
+        </form>
       </div>
     </li>
   );

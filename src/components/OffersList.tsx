@@ -1,4 +1,4 @@
-import { deleteOffer, updateStatus } from "@/app/actions/offers";
+import { updateStatus } from "@/app/actions/offers";
 import { db } from "@/db";
 import { offers } from "@/db/schema";
 import { isStatus } from "@/lib/statuses";
@@ -61,7 +61,6 @@ const OffersList = async ({ searchParams }: Props) => {
               offer={o}
               href={`/offers/${o.id}`}
               updateStatus={updateStatus}
-              deleteOffer={deleteOffer}
             />
           ))}
         </ul>

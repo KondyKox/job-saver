@@ -1,6 +1,6 @@
 "use client";
 
-import { deleteOffer, updateStatus } from "@/lib/demo/actions";
+import { updateStatus } from "@/lib/demo/actions";
 import { useDemoState } from "@/lib/demo/store";
 import { isStatus, type Status } from "@/lib/statuses";
 import { useSearchParams } from "next/navigation";
@@ -38,7 +38,6 @@ const DemoOffersList = () => {
               offer={o}
               href={`/demo/offers/${o.id}`}
               updateStatus={updateStatus}
-              deleteOffer={deleteOffer}
             />
           ))}
         </ul>

@@ -70,7 +70,7 @@ const OfferCard = ({ offer: o, href, updateStatus, deleteOffer }: Props) => {
             </button>
             <button
               name="status"
-              value="dimissed"
+              value="dismissed"
               className="btn text-neutral-400"
             >
               Dismiss

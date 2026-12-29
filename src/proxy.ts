@@ -1,6 +1,36 @@
 import { NextRequest, NextResponse } from "next/server";
 
+/** Paths that work without the password. */
+const PUBLIC_PATHS = ["/demo", "/api/demo", "/fonts"];
+
+/**
+ * Only GET and HEAD are public. A server action is a POST that can be sent to
+ * ANY page, so an open POST on /demo would let strangers call the real
+ * actions (delete an offer, save settings...).
+ */
+const isPublic = (req: NextRequest) => {
+  if (req.method !== "GET" && req.method !== "HEAD") return false;
+
+  const { pathname } = req.nextUrl;
+  return PUBLIC_PATHS.some(
+    (path) => pathname === path || pathname.startsWith(`${path}/`),
+  );
+};
+
+/** What the browser shows after "Cancel" in the password prompt: it goes to the demo. */
+const UNAUTHORIZED_PAGE = `<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="refresh" content="0;url=/demo">
+    <title>Job Saver</title>
+  </head>
+  <body>This app is private. <a href="/demo">Open the demo</a></body>
+</html>`;
+
 export function proxy(req: NextRequest) {
+  if (isPublic(req)) return NextResponse.next();
+
   const password = process.env.APP_PASSWORD;
   if (!password) {
     console.error("No APP PASSWORD in .env!");
@@ -10,9 +40,12 @@ export function proxy(req: NextRequest) {
   }
 
   const unauthorized = () =>
-    new NextResponse("Unauthorized", {
+    new NextResponse(UNAUTHORIZED_PAGE, {
       status: 401,
-      headers: { "WWW-Authenticate": `Basic realm="job-saver"` },
+      headers: {
+        "WWW-Authenticate": `Basic realm="job-saver"`,
+        "Content-Type": "text/html; charset=utf-8",
+      },
     });
 
   const header = req.headers.get("authorization");

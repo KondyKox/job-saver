@@ -8,6 +8,8 @@ import {
   boolean,
   doublePrecision,
   jsonb,
+  date,
+  primaryKey,
 } from "drizzle-orm/pg-core";
 
 export const statusEnum = pgEnum("status", STATUSES);
@@ -46,3 +48,14 @@ export const settings = pgTable("settings", {
   searchKeywords: text("search_keywords").notNull().default(""),
   searchLocation: text("search_location").notNull().default(""),
 });
+
+/** How many live requests the public demo made on a given day (see `lib/demo/usage.ts`). */
+export const demoUsage = pgTable(
+  "demo_usage",
+  {
+    day: date("day").notNull(), // UTC
+    kind: text("kind").notNull(), // "search" | "scrape"
+    count: integer("count").notNull().default(0),
+  },
+  (t) => [primaryKey({ columns: [t.day, t.kind] })],
+);

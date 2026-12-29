@@ -50,6 +50,13 @@
       "when": 1798497377583,
       "tag": "0006_next_butterfly",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1798544898474,
+      "tag": "0007_demo_usage",
+      "breakpoints": true
     }
   ]
 }

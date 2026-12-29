@@ -2,12 +2,11 @@
 
 import { db } from "@/db";
 import { offers, statusEnum } from "@/db/schema";
-import { parseJoobleSalary } from "@/lib/jooble";
-import { salaryToColumns } from "@/lib/salary";
+import { parseJoobleSalary, salaryToColumns } from "@/lib/salary";
 import {
-  FetchError,
   normalizeUrl,
   parseOfferFromUrl,
+  scrapeErrorMessage,
   UrlNotAllowedError,
 } from "@/lib/scraper";
 import { eq } from "drizzle-orm";
@@ -154,26 +153,6 @@ export const scrapeOffer = async (rawUrl: string) => {
     };
   } catch (err) {
     console.error("Error scraping an offer:", err);
-
-    if (err instanceof UrlNotAllowedError) {
-      return {
-        ok: false as const,
-        message: "This site isn't supported. Fill in the fields manually.",
-      };
-    }
-    if (
-      err instanceof FetchError &&
-      (err.status === 403 || err.status === 429)
-    ) {
-      return {
-        ok: false as const,
-        message:
-          "This site blocks automatic reading. Fill in the fields manually.",
-      };
-    }
-    return {
-      ok: false as const,
-      message: "Couldn't read this offer. Fill in the fields manually.",
-    };
+    return { ok: false as const, message: scrapeErrorMessage(err) };
   }
 };

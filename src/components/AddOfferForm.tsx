@@ -1,9 +1,9 @@
 "use client";
 
-import { addOffer, scrapeOffer } from "@/app/actions/offers";
 import { Link2, LoaderCircle, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { useActionState, useState, useTransition } from "react";
+import type { AddOffer } from "./jooble/SaveJobButton";
 import SubmitButton from "./SubmitButton";
 
 type Msg = { type: "ok" | "warn" | "error"; text: string; href?: string };
@@ -14,7 +14,31 @@ const MSG_COLOR: Record<Msg["type"], string> = {
   error: "text-red-400",
 };
 
-const AddOfferForm = () => {
+type ScrapeResult =
+  | {
+      ok: true;
+      data: {
+        url: string;
+        title: string;
+        company: string;
+        description: string | null;
+      };
+    }
+  | { ok: false; message: string; existingId?: number };
+
+/** Server actions in the app, localStorage versions in the demo. */
+type Props = {
+  addOffer: AddOffer;
+  scrapeOffer: (url: string) => Promise<ScrapeResult>;
+  /** Where offer pages live: "/offers" or "/demo/offers". */
+  offersPath?: string;
+};
+
+const AddOfferForm = ({
+  addOffer,
+  scrapeOffer,
+  offersPath = "/offers",
+}: Props) => {
   const [url, setUrl] = useState("");
   const [title, setTitle] = useState("");
   const [company, setCompany] = useState("");
@@ -49,7 +73,7 @@ const AddOfferForm = () => {
         setScrapeMsg({
           type: result.existingId ? "warn" : "error",
           text: result.message,
-          href: result.existingId ? `/offers/${result.existingId}` : undefined,
+          href: result.existingId ? `${offersPath}/${result.existingId}` : undefined,
         });
         return;
       }

@@ -1,4 +1,4 @@
-import { FetchError, normalizeUrl, type Salary } from "./scraper";
+import { FetchError, normalizeUrl } from "./scraper";
 import { REQUEST_TIMEOUT_MS } from "./scraper/config";
 import {
   asNumber,
@@ -9,8 +9,6 @@ import {
 } from "./scraper/utils";
 
 const HOST = "https://pl.jooble.org";
-const UNITS: Record<string, string> = { "stawka godzinowa": "HOUR" };
-const SALARY = /^(\d+)(?:\s*-\s*(\d+))?\s*zł(?:\s*\/\s*(.+))?$/;
 
 export type JoobleJob = {
   title: string;
@@ -45,22 +43,6 @@ export const toJob = (raw: unknown): JoobleJob | null => {
     salary: asString(raw.salary),
     source: asString(raw.source),
     type: asString(raw.type),
-  };
-};
-
-export const parseJoobleSalary = (text: string): Salary | null => {
-  const match = text.trim().match(SALARY);
-  if (!match) return null;
-
-  const [, min, max, unitText] = match;
-  const unit = unitText ? (UNITS[unitText] ?? null) : null;
-  if (unitText && !unit) return null;
-
-  return {
-    min: Number(min),
-    max: max ? Number(max) : Number(min),
-    currency: "PLN",
-    unit,
   };
 };
 

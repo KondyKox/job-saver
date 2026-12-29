@@ -1,11 +1,21 @@
 "use client";
 
-import { addOffer } from "@/app/actions/offers";
 import type { JoobleJob } from "@/lib/jooble";
 import { useActionState } from "react";
 import SubmitButton from "../SubmitButton";
 
-const SaveJobButton = ({ job }: { job: JoobleJob }) => {
+export type AddOffer = (
+  prev: unknown,
+  formData: FormData,
+) => Promise<{ message: string } | undefined>;
+
+const SaveJobButton = ({
+  job,
+  addOffer,
+}: {
+  job: JoobleJob;
+  addOffer: AddOffer;
+}) => {
   const [message, formAction] = useActionState(
     async (_prev: string | null, formData: FormData) => {
       const result = await addOffer(null, formData);

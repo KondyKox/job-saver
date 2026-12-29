@@ -11,9 +11,23 @@ interface CoverLetterProps {
   applicant: Applicant;
 }
 
+export type GenerateState =
+  | { message: string; coverLetter?: undefined }
+  | { coverLetter: string; message?: undefined }
+  | undefined;
+
+export type GenerateAction = (
+  prev: GenerateState,
+  formData: FormData,
+) => Promise<GenerateState>;
+
 export interface GeneratorProps extends CoverLetterProps {
   offerId: number;
   initialCoverLetter: string | null;
+  /** Server action in the app, localStorage in the demo. */
+  onSave: (offerId: number, text: string) => Promise<{ ok: boolean }>;
+  /** Left out in the demo: AI calls cost quota, so the button is disabled there. */
+  onGenerate?: GenerateAction;
 }
 
 export interface PDF_Props extends CoverLetterProps {

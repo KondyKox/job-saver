@@ -1,4 +1,4 @@
-import { parseJoobleSalary, searchJooble } from "@/lib/jooble";
+import { parseJoobleSalary } from "@/lib/salary";
 
 async function main() {
   // const { total, jobs } = await searchJooble("frontend", "Poland");

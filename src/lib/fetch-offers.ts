@@ -1,5 +1,6 @@
 import { db } from "@/db";
 import { type JoobleJob, searchJooble } from "./jooble";
+import { isTooSenior } from "./offer";
 import { getSettings } from "./settings";
 import { offers } from "@/db/schema";
 import { parseJoobleSalary, salaryToColumns } from "./salary";
@@ -29,6 +30,8 @@ export const fetchNewOffers = async () => {
   const seen = new Set(existing.map(jobKey));
 
   const fresh = jobs.filter((j) => {
+    if (isTooSenior(j.title)) return false;
+
     const key = jobKey(j);
     if (seen.has(key)) return false;
     seen.add(key);

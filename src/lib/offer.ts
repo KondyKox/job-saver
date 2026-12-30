@@ -17,3 +17,14 @@ export const isExpired = (
  */
 export const canDelete = (offer: Pick<Offer, "status">): boolean =>
   offer.status !== "new" && offer.status !== "dismissed";
+
+const SENIOR =
+  /\b(senior|sr|lead|leader|principal|staff|head|architect|architekt|expert|ekspert|starszy|starsza)\b/i;
+
+// No \b after the Polish stems: they have many endings, and \b doesn't know letters like "ż"
+const JUNIOR =
+  /\b(junior|jr|intern|internship|trainee|graduate)\b|\b(młodsz|staż|praktyk)/i;
+
+/** Goes by the title only. "Junior/Senior Developer" is fine, because juniors can apply too. */
+export const isTooSenior = (title: string): boolean =>
+  SENIOR.test(title) && !JUNIOR.test(title);

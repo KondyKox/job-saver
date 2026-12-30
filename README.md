@@ -15,6 +15,7 @@ I built it for my own job hunt, so the main app has one user and sits behind a p
 - **Fetch new offers every day.** A scheduled job searches Jooble with the keywords and location from Settings and saves what it finds as `new`. Offers you already have, or dismissed, are skipped.
 - **Track the status:** new, saved, applied, interview, rejected, dismissed.
 - **Generate a cover letter** with Google Gemini, based on the offer and your profile. Then edit it, copy it or download it as a PDF.
+- **Keep your CV at hand.** Upload a PDF in Settings and open it from any offer page.
 
 ![Offer page with a cover letter](docs/screenshots/offer.png)
 
@@ -28,7 +29,7 @@ I built it for my own job hunt, so the main app has one user and sits behind a p
 | Add from a link | live, with a daily limit        | live                 |
 | Daily fetch     | no                              | yes                  |
 | Cover letters   | edit, copy and PDF, no AI       | AI, edit, copy, PDF  |
-| Settings        | contact details, search defaults | also profile and AI rules |
+| Settings        | contact details, search defaults | also profile, AI rules and CV |
 
 ## Tech stack
 

@@ -10,6 +10,7 @@ import {
   jsonb,
   date,
   primaryKey,
+  customType,
 } from "drizzle-orm/pg-core";
 
 export const statusEnum = pgEnum("status", STATUSES);
@@ -47,6 +48,20 @@ export const settings = pgTable("settings", {
   aiRules: text("ai_rules").notNull().default(""),
   searchKeywords: text("search_keywords").notNull().default(""),
   searchLocation: text("search_location").notNull().default(""),
+});
+
+/** Raw bytes. Drizzle has no built-in type for it. */
+const bytea = customType<{ data: Buffer }>({ dataType: () => "bytea" });
+
+/** One row, like `settings`. A separate table, so reading settings doesn't load the whole file. */
+export const cv = pgTable("cv", {
+  id: integer("id").primaryKey().default(1),
+  fileName: text("file_name").notNull(),
+  size: integer("size").notNull(), // bytes
+  data: bytea("data").notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
 });
 
 /** How many live requests the public demo made on a given day (see `lib/demo/usage.ts`). */

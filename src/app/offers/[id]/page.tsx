@@ -8,6 +8,7 @@ import {
   updateStatus,
 } from "@/app/actions/offers";
 import CoverLetterGenerator from "@/components/cover-letter/CoverLetterGenerator";
+import CvLink from "@/components/cv/CvLink";
 import DescriptionEditor from "@/components/DescriptionEditor";
 import GoBackButton from "@/components/GoBackButton";
 import OfferHeader from "@/components/OfferHeader";
@@ -65,6 +66,8 @@ async function OfferDetails({ params }: Props) {
         onSave={saveCoverLetter}
         onGenerate={generateCoverLetterAction}
       />
+
+      <CvLink />
     </main>
   );
 }

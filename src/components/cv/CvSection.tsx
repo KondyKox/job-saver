@@ -18,11 +18,11 @@ const CvSection = async () => {
   const cv = await getCvInfo();
 
   return (
-    <section className="bg-neutral-800 p-4 rounded-2xl flex flex-col gap-4">
+    <section className="bg-neutral-800 p-4 rounded-2xl flex flex-col gap-4 lg:shrink-0 lg:gap-2">
       <h2>CV</h2>
 
       {cv && (
-        <div className="flex items-center justify-between gap-4 rounded-xl p-4 bg-neutral-700">
+        <div className="flex items-center justify-between gap-4 rounded-xl p-4 lg:py-2 bg-neutral-700">
           <div className="min-w-0">
             {/* <a>, not <Link>: this is a file, not a page */}
             <a

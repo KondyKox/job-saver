@@ -17,7 +17,7 @@ const CvUploadForm = ({ hasCv }: { hasCv: boolean }) => {
     : !isPending && state?.message;
 
   return (
-    <form action={formAction} className="flex flex-col gap-2">
+    <form action={formAction} className="flex flex-col gap-2 lg:flex-row lg:flex-wrap lg:items-center">
       <input
         type="file"
         name="cv"
@@ -25,17 +25,17 @@ const CvUploadForm = ({ hasCv }: { hasCv: boolean }) => {
         accept="application/pdf,.pdf"
         required
         onChange={handleChange}
-        className="w-full text-sm text-neutral-400 file:mr-4 file:rounded-xl file:border-0 file:bg-neutral-600 file:px-4 file:py-2 file:text-white file:cursor-pointer"
+        className="w-full lg:w-auto lg:flex-1 lg:min-w-0 text-sm text-neutral-400 file:mr-4 file:rounded-xl file:border-0 file:bg-neutral-600 file:px-4 file:py-2 file:text-white file:cursor-pointer"
       />
       <button
         type="submit"
         disabled={isPending || tooBig}
-        className="btn border-2 w-full border-green-500 text-green-500 hover:text-white hover:bg-green-400 disabled:opacity-50"
+        className="btn border-2 w-full lg:w-auto border-green-500 text-green-500 hover:text-white hover:bg-green-400 disabled:opacity-50"
       >
         {isPending ? "Uploading..." : hasCv ? "Replace CV" : "Upload CV"}
       </button>
       {message && (
-        <p className="text-sm text-center text-red-400">{message}</p>
+        <p className="basis-full text-sm text-center text-red-400">{message}</p>
       )}
     </form>
   );

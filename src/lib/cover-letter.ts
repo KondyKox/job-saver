@@ -1,4 +1,5 @@
 import type { offers } from "@/db/schema";
+import { getCvFile } from "./cv";
 import { getProfile } from "./profile";
 import { generateText } from "./gemini";
 import { getSettings } from "./settings";
@@ -12,6 +13,12 @@ export const generateCoverLetter = async (offer: Offer): Promise<string> => {
 
   const profile = await getProfile();
   const { aiRules } = await getSettings();
+  const cv = await getCvFile();
+
+  const cvNote = cv
+    ? `
+The attached PDF is the candidate's CV. It is a part of CANDIDATE and the same rules apply to it. If it says something different than the text above, trust the text above. Never put contact details from the CV in the letter.`
+    : "";
 
   const extraRules = aiRules.trim()
     ? `\n# EXTRA PREFERENCES (never override Rules above)\n${aiRules}`
@@ -45,7 +52,8 @@ Description:
 ${offer.description}
 
 # CANDIDATE
-${profile}`;
+${profile}
+${cvNote}`;
 
-  return generateText(prompt);
+  return generateText(prompt, cv?.data);
 };

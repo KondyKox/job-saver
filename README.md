@@ -14,7 +14,7 @@ I built it for my own job hunt, so the main app has one user and sits behind a p
 - **Search for jobs** through the Jooble API and save an offer with one click. Offers you already saved are marked, dismissed ones are hidden.
 - **Fetch new offers every day.** A scheduled job searches Jooble with the keywords and location from Settings and saves what it finds as `new`. Offers you already have, or dismissed, are skipped.
 - **Track the status:** new, saved, applied, interview, rejected, dismissed.
-- **Generate a cover letter** with Google Gemini, based on the offer and your profile. Then edit it, copy it or download it as a PDF.
+- **Generate a cover letter** with Google Gemini, based on the offer, your profile and your CV. Then edit it, copy it or download it as a PDF.
 - **Keep your CV at hand.** Upload a PDF in Settings and open it from any offer page.
 
 ![Offer page with a cover letter](docs/screenshots/offer.png)

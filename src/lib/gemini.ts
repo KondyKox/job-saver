@@ -12,7 +12,22 @@ const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-export async function generateText(prompt: string): Promise<string> {
+/** `pdf` is sent next to the prompt. Gemini reads PDFs itself, so we don't have to extract the text. */
+export async function generateText(
+  prompt: string,
+  pdf?: Buffer,
+): Promise<string> {
+  const contents = pdf
+    ? [
+        {
+          inlineData: {
+            mimeType: "application/pdf",
+            data: pdf.toString("base64"),
+          },
+        },
+        { text: prompt },
+      ]
+    : prompt;
   let lastError: unknown;
 
   for (const model of MODELS) {
@@ -20,7 +35,7 @@ export async function generateText(prompt: string): Promise<string> {
       try {
         const response = await ai.models.generateContent({
           model,
-          contents: prompt,
+          contents,
         });
         if (!response.text) throw new Error("Gemini returned no text");
         return response.text;

@@ -4,6 +4,7 @@ import {
 } from "@/app/actions/cover-letter";
 import {
   deleteOffer,
+  importDescription,
   saveDescription,
   updateStatus,
 } from "@/app/actions/offers";
@@ -15,6 +16,7 @@ import OfferHeader from "@/components/OfferHeader";
 import { db } from "@/db";
 import { offers } from "@/db/schema";
 import { getApplicant } from "@/lib/applicant";
+import { isShortDescription } from "@/lib/offer";
 import { eq } from "drizzle-orm";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
@@ -54,6 +56,7 @@ async function OfferDetails({ params }: Props) {
           offerId={offer.id}
           initialDescription={offer.description}
           onSave={saveDescription}
+          onImport={importDescription}
         />
       </section>
 
@@ -65,6 +68,7 @@ async function OfferDetails({ params }: Props) {
         initialCoverLetter={offer.coverLetter}
         onSave={saveCoverLetter}
         onGenerate={generateCoverLetterAction}
+        shortDescription={isShortDescription(offer.description)}
       />
 
       <CvLink />

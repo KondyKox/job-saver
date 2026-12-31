@@ -16,6 +16,7 @@ const CoverLetterGenerator = ({
   initialCoverLetter,
   onSave,
   onGenerate,
+  shortDescription,
 }: GeneratorProps) => {
   const [state, formAction, isPending] = useActionState(
     onGenerate ?? generationDisabled,
@@ -135,6 +136,12 @@ const CoverLetterGenerator = ({
         {!onGenerate && (
           <p className="mt-2 text-xs text-center text-neutral-400">
             AI generation is off in the demo. Editing, copying and the PDF work.
+          </p>
+        )}
+        {onGenerate && shortDescription && (
+          <p className="mt-2 text-xs text-center text-amber-400">
+            The job description is very short, so the letter will be generic.
+            Paste the full one above first, or just a JustJoin link.
           </p>
         )}
         {state?.message && (

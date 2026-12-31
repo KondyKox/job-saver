@@ -28,3 +28,9 @@ const JUNIOR =
 /** Goes by the title only. "Junior/Senior Developer" is fine, because juniors can apply too. */
 export const isTooSenior = (title: string): boolean =>
   SENIOR.test(title) && !JUNIOR.test(title);
+
+/** Jooble sends only a teaser of 1-2 sentences. Too little for a good cover letter. */
+const SHORT_DESCRIPTION = 500;
+
+export const isShortDescription = (description: string | null): boolean =>
+  (description?.trim().length ?? 0) < SHORT_DESCRIPTION;

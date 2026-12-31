@@ -93,7 +93,7 @@ const AddOfferForm = ({
   return (
     <form
       action={formAction}
-      className="bg-neutral-800 rounded-2xl px-4 py-8 flex flex-col gap-4 justify-center items-center w-full"
+      className="px-4 pt-2 pb-6 flex flex-col gap-4 justify-center items-center w-full"
     >
       {/* URL hero */}
       <div className="flex flex-col gap-2 w-full">

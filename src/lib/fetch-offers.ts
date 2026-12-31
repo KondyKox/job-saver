@@ -1,7 +1,7 @@
 import { db } from "@/db";
 import { type JoobleJob, searchJooble } from "./jooble";
 import { isRelevant, isTooSenior } from "./offer";
-import { getSettings } from "./settings";
+import { getSettings, splitList } from "./settings";
 import { offers } from "@/db/schema";
 import { parseJoobleSalary, salaryToColumns } from "./salary";
 
@@ -11,17 +11,16 @@ const jobKey = (o: { title: string; company: string }) =>
 
 export const fetchNewOffers = async () => {
   const { searchKeywords, searchLocation } = await getSettings();
-  if (!searchKeywords || !searchLocation) return { found: 0, added: 0 };
-
-  const phrases = searchKeywords
-    .split(",")
-    .map((k) => k.trim())
-    .filter(Boolean); // drops empty ones, e.g. after a trailing comma
+  const phrases = splitList(searchKeywords);
+  const locations = splitList(searchLocation); // "Zdalna" is how Jooble calls remote jobs
 
   const jobs: JoobleJob[] = [];
-  for (const phrase of phrases) {
-    const result = await searchJooble(phrase, searchLocation);
-    jobs.push(...result.jobs);
+  // every pair is one request, and Jooble allows 100 a day
+  for (const location of locations) {
+    for (const phrase of phrases) {
+      const result = await searchJooble(phrase, location);
+      jobs.push(...result.jobs);
+    }
   }
 
   const existing = await db

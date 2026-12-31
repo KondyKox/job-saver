@@ -1,4 +1,4 @@
-import { getSettings } from "@/lib/settings";
+import { getSettings, splitList } from "@/lib/settings";
 import { SearchParams } from "./jooble/JoobleResults";
 import { connection } from "next/server";
 import SearchFields from "./SearchFields";
@@ -11,8 +11,9 @@ const SearchForm = async ({ searchParams }: { searchParams: SearchParams }) => {
   return (
     <form action="/search" className="form">
       <SearchFields
-        keywords={keywords ?? s.searchKeywords}
-        location={location ?? s.searchLocation}
+        // one search at a time here, so only the first ones from Settings
+        keywords={keywords ?? splitList(s.searchKeywords)[0] ?? ""}
+        location={location ?? splitList(s.searchLocation)[0] ?? ""}
       />
     </form>
   );

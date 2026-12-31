@@ -86,7 +86,7 @@ const SettingsForm = async () => {
             placeholder=" "
             defaultValue={s.searchKeywords}
           />
-          <label htmlFor="searchKeywords">Search Keywords</label>
+          <label htmlFor="searchKeywords">Search Keywords (comma separated)</label>
         </div>
 
         <div className="field">
@@ -97,7 +97,7 @@ const SettingsForm = async () => {
             placeholder=" "
             defaultValue={s.searchLocation}
           />
-          <label htmlFor="searchLocation">Search Location</label>
+          <label htmlFor="searchLocation">Search Locations (comma separated, Zdalna = remote)</label>
         </div>
       </div>
 

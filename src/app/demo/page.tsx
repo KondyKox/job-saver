@@ -1,3 +1,4 @@
+import Collapsible from "@/components/Collapsible";
 import DemoAddOfferForm from "@/components/demo/DemoAddOfferForm";
 import DemoOffersList from "@/components/demo/DemoOffersList";
 import HomeHeader from "@/components/HomeHeader";
@@ -7,7 +8,9 @@ export default function DemoPage() {
   return (
     <main>
       <HomeHeader basePath="/demo" />
-      <DemoAddOfferForm />
+      <Collapsible title="Add an offer">
+        <DemoAddOfferForm />
+      </Collapsible>
       <Suspense fallback={<p>Loading...</p>}>
         <DemoOffersList />
       </Suspense>

@@ -11,6 +11,10 @@ Font.register({
 });
 Font.registerHyphenationCallback((word) => [word]);
 
+/** Polish typography: "w", "z", "i" shouldn't end a line, so they stick to the next word. */
+const keepShortWords = (text: string) =>
+  text.replace(/(?<=^|\s)([aiouwz]) /gi, "$1\u00A0");
+
 const CoverLetterPDF = ({
   content,
   offerTitle,
@@ -36,12 +40,13 @@ const CoverLetterPDF = ({
             {applicant.email} · {applicant.phone}
           </Text>
         </View>
-        <Text style={styles.subject}>
-          {offerTitle} · {companyName}
-        </Text>
+        <View style={styles.subject}>
+          <Text style={styles.offerTitle}>{offerTitle}</Text>
+          <Text style={styles.company}>{companyName}</Text>
+        </View>
         {paragraphs.map((p, i) => (
           <Text key={i} style={styles.paragraph}>
-            {p}
+            {keepShortWords(p)}
           </Text>
         ))}
       </Page>

@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Copy, Download } from "lucide-react";
+import { Check, Copy, Download, LoaderCircle } from "lucide-react";
 import { useActionState, useRef, useState } from "react";
 import type { FocusEvent } from "react";
 import type { GenerateAction, GeneratorProps } from "./types";
@@ -25,6 +25,7 @@ const CoverLetterGenerator = ({
   const coverLetterRef = useRef<HTMLTextAreaElement>(null);
   const [copied, setCopied] = useState<boolean>(false);
   const [downloading, setDownloading] = useState<boolean>(false);
+  const [downloadFailed, setDownloadFailed] = useState<boolean>(false);
   const lastSaved = useRef(initialCoverLetter ?? "");
   const [saveState, setSaveState] = useState<
     "idle" | "saving" | "saved" | "error"
@@ -70,6 +71,7 @@ const CoverLetterGenerator = ({
     if (!content?.trim() || downloading) return;
 
     setDownloading(true);
+    setDownloadFailed(false);
     try {
       const [{ pdf }, { default: CoverLetterPDF }] = await Promise.all([
         import("@react-pdf/renderer"),
@@ -96,6 +98,7 @@ const CoverLetterGenerator = ({
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     } catch (err) {
       console.error("Failed to generate PDF:", err);
+      setDownloadFailed(true);
     } finally {
       setDownloading(false);
     }
@@ -105,7 +108,9 @@ const CoverLetterGenerator = ({
     <section className="bg-neutral-800 p-4 rounded-2xl flex flex-col gap-2 border-2 border-green-400 items-stretch">
       <h2>Cover Letter</h2>
       <p className="text-sm text-neutral-400">
-        Generate personalized cover letter using AI.
+        {onGenerate
+          ? "The AI uses this job description, your profile and your CV from Settings."
+          : "Generate personalized cover letter using AI."}
       </p>
 
       <form action={formAction} className="mt-2">
@@ -199,14 +204,27 @@ const CoverLetterGenerator = ({
           </button>
         </div>
         <button
-          className="btn flex justify-center items-center gap-2 bg-green-500 hover:bg-green-700"
+          className="btn flex justify-center items-center gap-2 bg-green-500 hover:bg-green-700 disabled:opacity-50"
           title="Download cover letter"
           onClick={handleDownloadPdf}
           type="button"
           disabled={downloading}
         >
-          <Download size={16} /> Download PDF
+          {downloading ? (
+            <>
+              <LoaderCircle size={16} className="animate-spin" /> Creating PDF...
+            </>
+          ) : (
+            <>
+              <Download size={16} /> Download PDF
+            </>
+          )}
         </button>
+        {downloadFailed && (
+          <p className="text-sm text-center text-red-400">
+            Couldn&apos;t create the PDF, try again
+          </p>
+        )}
       </div>
     </section>
   );

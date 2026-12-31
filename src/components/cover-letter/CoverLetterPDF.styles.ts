@@ -1,5 +1,8 @@
 import { StyleSheet } from "@react-pdf/renderer";
 
+/** Same accent as in the CV, so the two files look like a set. */
+const ACCENT = "#1F4E5F";
+
 const styles = StyleSheet.create({
   page: {
     paddingTop: 56,
@@ -11,15 +14,17 @@ const styles = StyleSheet.create({
     lineHeight: 1.6,
   },
   header: {
-    marginBottom: 28,
-    paddingBottom: 14,
-    borderBottomWidth: 1,
-    borderBottomColor: "#E5E5E5",
+    marginBottom: 24,
+    paddingBottom: 12,
+    borderBottomWidth: 1.5,
+    borderBottomColor: ACCENT,
   },
-  name: { fontSize: 18, fontWeight: 700, color: "#171717", marginBottom: 4 },
-  contact: { fontSize: 9.5, color: "#737373" },
-  subject: { fontSize: 10, color: "#737373", marginBottom: 22 },
-  paragraph: { marginBottom: 12, textAlign: "left" },
+  name: { fontSize: 20, fontWeight: 700, color: ACCENT, marginBottom: 4 },
+  contact: { fontSize: 9.5, color: "#595959" },
+  subject: { marginBottom: 20 },
+  offerTitle: { fontSize: 12, fontWeight: 700, color: "#171717" },
+  company: { fontSize: 10, color: "#595959" },
+  paragraph: { marginBottom: 12, textAlign: "justify" },
 });
 
 export default styles;

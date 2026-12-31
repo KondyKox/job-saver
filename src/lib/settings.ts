@@ -19,3 +19,10 @@ export const getSettings = async (): Promise<Settings> => {
     }
   );
 };
+
+/** "react, , junior frontend," -> ["react", "junior frontend"] */
+export const splitList = (value: string): string[] =>
+  value
+    .split(",")
+    .map((item) => item.trim())
+    .filter(Boolean);

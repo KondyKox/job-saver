@@ -28,6 +28,8 @@ export interface GeneratorProps extends CoverLetterProps {
   onSave: (offerId: number, text: string) => Promise<{ ok: boolean }>;
   /** Left out in the demo: AI calls cost quota, so the button is disabled there. */
   onGenerate?: GenerateAction;
+  /** Shows a warning: the AI has little to work with. */
+  shortDescription?: boolean;
 }
 
 export interface PDF_Props extends CoverLetterProps {

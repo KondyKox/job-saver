@@ -152,3 +152,51 @@ export const scrapeOffer = async (rawUrl: string) => {
     return { ok: false as const, message: scrapeErrorMessage(err) };
   }
 };
+
+/**
+ * Fills an offer from its original page, e.g. a Jooble offer from JustJoin.
+ * The offer keeps its own url: the daily fetch uses it to find duplicates.
+ */
+export const importDescription = async (offerId: number, rawUrl: string) => {
+  if (!Number.isInteger(offerId) || offerId <= 0)
+    return { ok: false as const, message: "Invalid offer." };
+
+  const url = normalizeUrl(rawUrl);
+  if (!url) return { ok: false as const, message: "Invalid URL." };
+
+  try {
+    const offer = await parseOfferFromUrl(url);
+    if (!offer.description) {
+      return { ok: false as const, message: "No description on that page." };
+    }
+
+    await db
+      .update(offers)
+      .set({
+        description: offer.description,
+        postedAt: offer.postedAt,
+        expiresAt: offer.expiresAt,
+        remote: offer.remote,
+        employmentType: offer.employmentType,
+        raw: offer.raw,
+        // Jooble may know these even when the original page doesn't, so don't erase them
+        ...(offer.location ? { location: offer.location } : {}),
+        ...(offer.salary ? salaryToColumns(offer.salary) : {}),
+      })
+      .where(eq(offers.id, offerId));
+    revalidatePath("/");
+    revalidatePath(`/offers/${offerId}`);
+
+    return {
+      ok: true as const,
+      description: offer.description,
+      from: `${offer.title}, ${offer.company}`,
+    };
+  } catch (err) {
+    console.error("Error importing a description:", err);
+    return {
+      ok: false as const,
+      message: "Couldn't read that page. Paste the description itself.",
+    };
+  }
+};

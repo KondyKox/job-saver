@@ -1,6 +1,6 @@
 import { db } from "@/db";
 import { type JoobleJob, searchJooble } from "./jooble";
-import { isTooSenior } from "./offer";
+import { isRelevant, isTooSenior } from "./offer";
 import { getSettings } from "./settings";
 import { offers } from "@/db/schema";
 import { parseJoobleSalary, salaryToColumns } from "./salary";
@@ -29,14 +29,21 @@ export const fetchNewOffers = async () => {
     .from(offers);
   const seen = new Set(existing.map(jobKey));
 
+  const skipped = new Set<string>();
   const fresh = jobs.filter((j) => {
-    if (isTooSenior(j.title)) return false;
+    if (!isRelevant(j.title) || isTooSenior(j.title)) {
+      skipped.add(j.title);
+      return false;
+    }
 
     const key = jobKey(j);
     if (seen.has(key)) return false;
     seen.add(key);
     return true;
   });
+
+  // visible in the Vercel logs, to check that the filters don't drop good offers
+  if (skipped.size > 0) console.log("Skipped by title:", [...skipped]);
 
   if (fresh.length === 0) return { found: jobs.length, added: 0 };
 

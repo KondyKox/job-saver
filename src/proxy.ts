@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 
 /** Paths that work without the password. */
-const PUBLIC_PATHS = ["/demo", "/api/demo", "/api/cron", "/fonts"];
+const PUBLIC_PATHS = ["/demo", "/api/demo", "/api/cron", "/api/bot", "/fonts"];
 
 /**
  * Only GET and HEAD are public. A server action is a POST that can be sent to
